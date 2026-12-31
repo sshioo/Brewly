@@ -21,7 +21,7 @@ El nombre "Brewly" combina "brew" (café) con el sufijo "-ly" que sugiere un est
 
 ## 🏗️ ARQUITECTURA
 
-### Frontend (`brewly/`)
+### Frontend (raíz del repositorio)
 - **React 19 + Vite 7** - Build rápido, HMR instantáneo
 - **React Router 7** - Navegación SPA: `/`, `/c/:slug`, `/admin`, `/admin/:slug`
 - **Tailwind CSS 3** - Estilo utilitario-first, paleta `cafe-900/700/500/300` sobre `#fbf8f4`
@@ -29,7 +29,7 @@ El nombre "Brewly" combina "brew" (café) con el sufijo "-ly" que sugiere un est
 - **Animaciones CSS** - Movement sobrio, `prefers-reduced-motion` respetado
 - **OmniRoute** - Gateway IA con auto-fallback a múltiples proveedores
 
-### Backend (`brewly/backend/`)
+### Backend (`backend/`)
 - **Rust 1.101 + Axum** - API performática, seguridad por defecto
 - **SQLx** - Migraciones y queries type-safe
 - **JWT ES256** - Validación criptográfica de tokens
