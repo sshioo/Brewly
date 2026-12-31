@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+}
+
+@layer components {
+  .boton-dorado { @apply rounded-full bg-cafe-700 px-5 py-2 font-medium text-white transition hover:bg-cafe-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cafe-700; }
+  .titulo-seccion { @apply text-3xl font-semibold text-cafe-900 md:text-4xl; }
+  .parrafo-suave { @apply leading-relaxed text-cafe-900/70; }
+
+  .cta-primary {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-full bg-cafe-900 px-7 py-3 text-[14px] font-medium text-[#fbf8f4] transition duration-200 ease-out hover:bg-cafe-700 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cafe-900;
+  }
+  .cta-outline {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-full border border-cafe-900/20 px-5 py-2.5 text-[13px] font-medium text-cafe-900 transition duration-200 ease-out hover:border-cafe-900 hover:bg-cafe-900 hover:text-[#fbf8f4] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cafe-900;
+  }
+  .cta-inverse {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#fbf8f4] px-6 py-3 text-[14px] font-medium text-cafe-900 transition duration-200 ease-out hover:bg-cafe-100 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fbf8f4];
+  }
+  .cta-inverse-outline {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#fbf8f4]/40 px-6 py-3 text-[14px] font-medium text-[#fbf8f4] transition duration-200 ease-out hover:bg-white/10 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fbf8f4];
+  }
+
+  .landing a:focus-visible,
+  .landing button:focus-visible {
+    outline: 2px solid #5a3a24;
+    outline-offset: 4px;
+  }
+
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 9px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+@layer utilities {
+  .hairline { @apply border-cafe-900/10; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.22em]; }
+  /* Textura de papel muy tenue sobre la lámina de la carta */
+  .menu-paper {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+}
+
+/* Aparición al entrar en pantalla: una sola vez, solo opacidad y desplazamiento */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes ambient-drift {
+  0%, 100% { opacity: 0.7; transform: translate3d(0, 0, 0) scale(1); }
+  50% { opacity: 1; transform: translate3d(0, -10px, 0) scale(1.04); }
+}
+.ambient-drift { animation: ambient-drift 12s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .nav-link::after { transition: none; }
+  .ambient-drift { animation: none; }
+  .cta-primary:active,
+  .cta-outline:active,
+  .cta-inverse:active,
+  .cta-inverse-outline:active { transform: none; }
+}
