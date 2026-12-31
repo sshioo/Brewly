@@ -23,6 +23,11 @@
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
     .scene-in { animation: scene-in 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+    /* Lo que aparece dentro (página, pestaña o lista ya cargada) entra suave; el logo de carga no se reinicia. */
+    .entra > :not(.carga) { animation: entra 450ms cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes entra {
+      from { opacity: 0; translate: 0 18px; }
+    }
     @keyframes scene-in {
       from { opacity: 0; scale: 0.92; rotate: -5deg; }
     }

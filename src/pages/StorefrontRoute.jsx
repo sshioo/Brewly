@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import LogoLoader from '../components/LogoLoader'
 import { getPublicStorefrontBySlug } from '../services/venueRepository'
 import StorefrontPage from './StorefrontPage'
 
@@ -24,19 +25,7 @@ export default function StorefrontRoute() {
   }, [slug])
 
   if (state.status === 'loading') {
-    return (
-      <main className="min-h-screen bg-[#fbf8f4] px-6 py-16">
-        <div className="mx-auto max-w-6xl animate-pulse space-y-6">
-          <div className="h-10 w-48 rounded-full bg-cafe-900/10" />
-          <div className="h-[340px] rounded-3xl bg-cafe-900/10" />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="h-64 rounded-2xl bg-cafe-900/10" />
-            <div className="h-64 rounded-2xl bg-cafe-900/10" />
-            <div className="h-64 rounded-2xl bg-cafe-900/10" />
-          </div>
-        </div>
-      </main>
-    )
+    return <LogoLoader label="Preparando la carta..." />
   }
 
   if (state.status === 'error') {

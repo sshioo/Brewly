@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getPaletas } from '../../data/paletas'
+import { getErrorText } from '../../lib/errores'
 import { LAYOUTS, getReadableColors, normalizeTheme, resolveMediaUrl } from '../../lib/format'
 import { removeReplacedImage, updateVenueProfile } from '../../services/venueRepository'
 import ImageUploadField from './ImageUploadField'
@@ -22,7 +23,7 @@ const savedDesign = (venue) => ({
   heroPath: venue.heroPath ?? '',
 })
 
-export default function VenueDesignTab({ venue, onSaved }) {
+export default function VenueDesignTab({ venue, onSaved, onDirtyChange }) {
   const [design, setDesign] = useState(() => savedDesign(venue))
   const [saving, setSaving] = useState(false)
   const [activeUploads, setActiveUploads] = useState(0)
@@ -30,6 +31,7 @@ export default function VenueDesignTab({ venue, onSaved }) {
   const frameRef = useRef(null)
   const { theme } = design
   const dirty = JSON.stringify(design) !== JSON.stringify(savedDesign(venue))
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
   const darkBackground = getReadableColors(theme.background).onColor === '#ffffff'
 
   // La vista en vivo es la tienda real en un marco: así responde como en un celular.
@@ -92,7 +94,7 @@ export default function VenueDesignTab({ venue, onSaved }) {
       await onSaved()
       setStatus({ type: 'success', message: 'Diseño guardado.' })
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo guardar el diseño.' })
+      setStatus({ type: 'error', message: getErrorText(err, 'No se pudo guardar el diseño.') })
     } finally {
       setSaving(false)
     }

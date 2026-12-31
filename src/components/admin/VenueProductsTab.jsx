@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getIdentidad } from '../../data/identidades'
+import { getErrorText } from '../../lib/errores'
 import {
   formatCentsToInput,
   formatPriceCents,
@@ -128,7 +129,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
       dialogRef.current?.close()
       await onSaved()
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo guardar el producto.' })
+      setStatus({ type: 'error', message: getErrorText(err, 'No se pudo guardar el producto.') })
     } finally {
       setBusy(false)
     }
@@ -141,7 +142,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
       await updateProduct(product.id, { isAvailable: !product.isAvailable })
       await onSaved()
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo cambiar la disponibilidad.' })
+      setStatus({ type: 'error', message: getErrorText(err, 'No se pudo cambiar la disponibilidad.') })
     } finally {
       setBusy(false)
     }
@@ -160,7 +161,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
       await swapSortOrders('products', visibleProducts[top], visibleProducts[top + 1])
       await onSaved()
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo reordenar.' })
+      setStatus({ type: 'error', message: getErrorText(err, 'No se pudo reordenar.') })
     } finally {
       setBusy(false)
     }
@@ -175,7 +176,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
       setStatus({ type: 'success', message: `Eliminado: ${product.name}` })
       await onSaved()
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo eliminar el producto.' })
+      setStatus({ type: 'error', message: getErrorText(err, 'No se pudo eliminar el producto.') })
     } finally {
       setBusy(false)
     }
@@ -194,7 +195,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
 
   return (
     <div className="space-y-6">
-      {fontUrl && <link rel="stylesheet" href={fontUrl} precedence="default" />}
+      {fontUrl && <link rel="stylesheet" href={fontUrl} />}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-base text-cafe-900/80">
           {products.length} {products.length === 1 ? 'producto' : 'productos'}
@@ -379,14 +380,14 @@ export default function VenueProductsTab({ venue, onSaved }) {
             <button
               type="submit"
               disabled={busy || draft.uploading}
-              className="rounded-full bg-cafe-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60"
+              className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60"
             >
               {draft.uploading ? 'Subiendo foto...' : busy ? 'Guardando...' : draft.id ? 'Guardar cambios' : 'Crear producto'}
             </button>
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="rounded-full border border-cafe-900/20 px-5 py-2 text-sm font-medium text-cafe-900/75"
+              className="min-h-[44px] rounded-full border border-cafe-900/20 px-5 text-sm font-medium text-cafe-900/75"
             >
               Cancelar
             </button>

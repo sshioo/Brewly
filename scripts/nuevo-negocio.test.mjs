@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getPaletas } from '../src/data/paletas.js'
 import { PLANTILLAS, PLANTILLA_OTRO } from '../src/data/plantillas.js'
+import { getErrorText } from '../src/lib/errores.js'
 import { pickFoodArt } from '../src/lib/foodArt.js'
 import { getOrderLines, getOrderMessage, setQuantity } from '../src/lib/pedido.js'
 import { isValidRuc } from '../src/lib/ruc.js'
@@ -83,4 +84,15 @@ test('el pedido suma bien e ignora lo agotado o retirado', () => {
     getOrderMessage({ venueName: 'Copo', lines, name: ' Ana ', note: '', formatPrice }),
     'Hola, quiero hacer un pedido en *Copo*:\n\n3 x Dos bolas: 31.50\n\n*Total: 31.50*\n\nNombre: Ana',
   )
+})
+
+test('los errores se muestran en español', () => {
+  const text = (err) => getErrorText(err, 'No se pudo.')
+  assert.equal(text(new Error('La imagen supera el límite de 5 MB.')), 'La imagen supera el límite de 5 MB.')
+  assert.equal(text({ code: 'P0001', message: 'Tu negocio aún no está aprobado.' }), 'Tu negocio aún no está aprobado.')
+  assert.equal(text({ code: '23514', message: 'new row violates check constraint' }), 'No se pudo.')
+  assert.match(text(new TypeError('Failed to fetch')), /conexión/)
+  assert.match(text({ statusCode: '403', message: 'new row violates row-level security policy' }), /permiso/)
+  assert.match(text({ code: 'PGRST303', message: 'JWT expired' }), /sesión/)
+  assert.equal(text(undefined), 'No se pudo.')
 })

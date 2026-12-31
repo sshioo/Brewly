@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import LogoLoader from '../components/LogoLoader'
 import { useAuth } from '../context/useAuth'
 import { getAdminVenueBySlug } from '../services/venueRepository'
 import AdminLoginPage from './AdminLoginPage'
@@ -45,11 +46,7 @@ export default function AdminPreviewPage() {
   }, [live, ready])
 
   if (loading) {
-    return (
-      <main className="grid min-h-screen place-items-center bg-[#fbf8f4] text-sm text-cafe-900/65">
-        Verificando sesión...
-      </main>
-    )
+    return <LogoLoader label="Verificando sesión..." />
   }
 
   if (!isConfigured || !user) {
@@ -57,11 +54,7 @@ export default function AdminPreviewPage() {
   }
 
   if (state.status === 'loading') {
-    return (
-      <main className="grid min-h-screen place-items-center bg-[#fbf8f4] text-sm text-cafe-900/65">
-        Cargando vista previa...
-      </main>
-    )
+    return <LogoLoader label="Cargando vista previa..." />
   }
 
   if (state.status !== 'ok' || !state.venue) {
@@ -70,7 +63,7 @@ export default function AdminPreviewPage() {
         <div>
           <h1 className="text-2xl font-semibold text-cafe-900">Sin acceso a esta vista previa</h1>
           <p className="mt-2 text-sm text-cafe-900/65">
-            No encontramos el local o tu cuenta no tiene permisos para administrarlo.
+            No encontramos el negocio o tu cuenta no tiene permisos para administrarlo.
           </p>
           <Link
             to="/admin"

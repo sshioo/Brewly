@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getIdentidad } from '../../data/identidades'
+import { getErrorText } from '../../lib/errores'
 import { getReadableColors, normalizeTheme } from '../../lib/format'
 import {
   createCategory,
@@ -58,7 +59,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
       setStatus({ type: 'success', message: id ? 'Categoría actualizada.' : 'Categoría creada.' })
       await onSaved()
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo guardar la categoría.' })
+      setStatus({ type: 'error', message: getErrorText(err, 'No se pudo guardar la categoría.') })
     } finally {
       setBusy(false)
     }
@@ -71,7 +72,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
       await updateCategory(category.id, { isActive: !category.isActive })
       await onSaved()
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo cambiar el estado.' })
+      setStatus({ type: 'error', message: getErrorText(err, 'No se pudo cambiar el estado.') })
     } finally {
       setBusy(false)
     }
@@ -87,7 +88,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
       await swapSortOrders('categories', categories[top], categories[top + 1])
       await onSaved()
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo reordenar.' })
+      setStatus({ type: 'error', message: getErrorText(err, 'No se pudo reordenar.') })
     } finally {
       setBusy(false)
     }
@@ -112,7 +113,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
     } catch (err) {
       setStatus({
         type: 'error',
-        message: err?.message || 'No se pudo eliminar la categoría.',
+        message: getErrorText(err, 'No se pudo eliminar la categoría.'),
       })
     } finally {
       setBusy(false)
@@ -121,7 +122,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
 
   return (
     <div className="space-y-6">
-      {fontUrl && <link rel="stylesheet" href={fontUrl} precedence="default" />}
+      {fontUrl && <link rel="stylesheet" href={fontUrl} />}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-md text-base text-cafe-900/80">Así se ordena tu carta. Las ocultas no las ven tus clientes.</p>
         <button

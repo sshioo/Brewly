@@ -12,7 +12,7 @@ export default function VenueCard({ venue }) {
 
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm">
-      {fontUrl && <link rel="stylesheet" href={fontUrl} precedence="default" />}
+      {fontUrl && <link rel="stylesheet" href={fontUrl} />}
       <div className="relative isolate h-60 overflow-hidden p-6" style={{ backgroundColor: theme.primary, color: textColor }}>
         {venue.heroUrl ? (
           <>

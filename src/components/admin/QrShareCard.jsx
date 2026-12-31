@@ -76,7 +76,7 @@ export default function QrShareCard({ venue }) {
 
   return (
     <section className="grid gap-8 rounded-3xl bg-white p-5 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-start">
-      {fontUrl && <link rel="stylesheet" href={fontUrl} precedence="default" />}
+      {fontUrl && <link rel="stylesheet" href={fontUrl} />}
       <div className="min-w-0 md:order-2">
         <div className="overflow-hidden rounded-xl shadow-xl ring-1 ring-cafe-900/10">{poster}</div>
       </div>

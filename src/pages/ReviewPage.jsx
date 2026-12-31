@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import LogoLoader from '../components/LogoLoader'
 import { useAuth } from '../context/useAuth'
+import { getErrorText } from '../lib/errores'
 import { getMapsUrl, getWhatsappLink } from '../lib/format'
 import { listVenueReviews, reviewVenue } from '../services/venueRepository'
 import AdminLoginPage from './AdminLoginPage'
@@ -26,7 +28,7 @@ function ReviewCard({ review, onDone }) {
       await reviewVenue(review.venue_id, approve, reason)
       await onDone()
     } catch (err) {
-      setError(err?.message || 'No se pudo guardar. Intenta nuevamente.')
+      setError(getErrorText(err, 'No se pudo guardar. Intenta nuevamente.'))
     } finally {
       setBusy(false)
     }
@@ -60,6 +62,12 @@ function ReviewCard({ review, onDone }) {
           </div>
         ))}
       </dl>
+      {status === 'pendientes' && review.previous_identity && (
+        <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+          <strong>Ya estaba aprobado y cambió sus datos.</strong> Antes: {review.previous_identity}.
+          {review.is_published && ' Su tienda sigue visible.'}
+        </p>
+      )}
       {review.rejection_reason && (
         <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">Motivo del rechazo: {review.rejection_reason}</p>
       )}
@@ -129,7 +137,7 @@ export default function ReviewPage() {
   }, [isConfigured, userId, load])
 
   if (loading) {
-    return <main className="grid min-h-screen place-items-center bg-[#fbf8f4] text-sm text-cafe-900/65">Verificando sesión...</main>
+    return <LogoLoader label="Verificando sesión..." />
   }
   if (!isConfigured || !user || needsPassword) return <AdminLoginPage />
 
@@ -143,9 +151,9 @@ export default function ReviewPage() {
           <button type="button" onClick={signOut} className="cta-outline">Cerrar sesión</button>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-5 py-8 sm:px-8">
+      <main className="entra mx-auto max-w-4xl px-5 py-8 sm:px-8">
         {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm font-medium text-red-800">{error}</p>}
-        {!error && !reviews && <p role="status" className="text-sm text-cafe-900/65">Cargando negocios...</p>}
+        {!error && !reviews && <LogoLoader inline label="Cargando negocios..." />}
         {reviews && (
           <>
             <div role="group" aria-label="Filtrar negocios" className="flex flex-wrap gap-2">

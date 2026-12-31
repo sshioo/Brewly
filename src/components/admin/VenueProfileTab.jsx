@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { getErrorText } from '../../lib/errores'
 import { CURRENCY_OPTIONS, getWhatsappLink, mergeWithDefaultOpenHours } from '../../lib/format'
 import { updateVenueProfile } from '../../services/venueRepository'
 import Switch from './Switch'
@@ -31,11 +32,12 @@ function Section({ title, hint, children }) {
   )
 }
 
-export default function VenueProfileTab({ venue, onSaved }) {
+export default function VenueProfileTab({ venue, onSaved, onDirtyChange }) {
   const [form, setForm] = useState(() => savedProfile(venue))
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState({ type: '', message: '' })
   const dirty = JSON.stringify(form) !== JSON.stringify(savedProfile(venue))
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
   // Tras guardar, un cambio nuevo vuelve a mostrar "Sin guardar".
   const saved = status.type === 'success' && !dirty
   const receivesOrders = Boolean(getWhatsappLink(form.phone))
@@ -73,7 +75,7 @@ export default function VenueProfileTab({ venue, onSaved }) {
   async function handleSubmit(event) {
     event.preventDefault()
     if (!form.name.trim()) {
-      setStatus({ type: 'error', message: 'El nombre del local es obligatorio.' })
+      setStatus({ type: 'error', message: 'El nombre del negocio es obligatorio.' })
       return
     }
     setSaving(true)
@@ -85,7 +87,7 @@ export default function VenueProfileTab({ venue, onSaved }) {
       await onSaved()
       setStatus({ type: 'success', message: 'Perfil guardado.' })
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudieron guardar los cambios.' })
+      setStatus({ type: 'error', message: getErrorText(err, 'No se pudieron guardar los cambios.') })
     } finally {
       setSaving(false)
     }

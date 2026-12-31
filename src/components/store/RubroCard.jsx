@@ -6,7 +6,7 @@ export default function RubroCard({ id, name, detail, theme, to }) {
   const { font, fontUrl } = getIdentidad(id)
   return (
     <>
-      {fontUrl && <link rel="stylesheet" href={fontUrl} precedence="default" />}
+      {fontUrl && <link rel="stylesheet" href={fontUrl} />}
       <Link
         to={to}
         className="group relative block h-96 overflow-hidden rounded-3xl p-7 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cafe-900"

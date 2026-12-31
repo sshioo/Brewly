@@ -51,6 +51,11 @@ export async function signUpWithEmail(email, password, negocio) {
   return data
 }
 
+export async function resendConfirmation(email) {
+  const { error } = await ensureClient().auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: adminUrl() } })
+  if (error) throw error
+}
+
 export async function requestPasswordReset(email) {
   const { error } = await ensureClient().auth.resetPasswordForEmail(email.trim(), { redirectTo: adminUrl() })
   if (error) throw error

@@ -134,7 +134,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
         backgroundColor: 'var(--venue-bg)',
       }}
     >
-      {identity.fontUrl && <link rel="stylesheet" href={identity.fontUrl} precedence="default" />}
+      {identity.fontUrl && <link rel="stylesheet" href={identity.fontUrl} />}
       {showPreviewBar && (
         <div className="sticky top-0 z-30 border-b border-amber-300/60 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
@@ -151,7 +151,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
             {backToAdminUrl && (
               <Link
                 to={backToAdminUrl}
-                className="rounded-full bg-amber-900 px-3.5 py-1 text-xs font-semibold text-white transition hover:bg-amber-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-amber-900 px-5 text-sm font-semibold text-white transition hover:bg-amber-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900"
               >
                 Volver al panel
               </Link>
@@ -185,7 +185,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
             )}
             <span>
               <span className="block text-lg leading-tight" style={{ fontFamily: identity.font }}>{venue.name}</span>
-              <span className="block text-xs text-cafe-900/55">Página en Brewly</span>
+              <span className="block text-xs text-cafe-900/75">Página en Brewly</span>
             </span>
           </a>
           {shareable && <button
@@ -334,7 +334,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
                 <ul className="mt-4 space-y-3 rounded-2xl border border-cafe-900/10 bg-white p-5 text-sm text-cafe-900/80">
                   {venue.address && (
                     <li>
-                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/50">
+                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/75">
                         Dirección
                       </span>
                       <span>{venue.address}</span>
@@ -342,7 +342,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
                   )}
                   {venue.phone && (
                     <li>
-                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/50">
+                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/75">
                         Teléfono / WhatsApp
                       </span>
                       <a href={`tel:${venue.phone.replace(/\s+/g, '')}`} className="underline decoration-cafe-900/30 underline-offset-2 hover:text-cafe-900">
@@ -352,7 +352,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
                   )}
                   {venue.email && (
                     <li>
-                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/50">
+                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/75">
                         Correo
                       </span>
                       <a href={`mailto:${venue.email}`} className="underline decoration-cafe-900/30 underline-offset-2 hover:text-cafe-900">
@@ -362,7 +362,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
                   )}
                   {instagramUrl && (
                     <li>
-                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/50">
+                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/75">
                         Instagram
                       </span>
                       <a
@@ -377,7 +377,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
                   )}
                   {websiteUrl && (
                     <li>
-                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/50">
+                      <span className="block text-xs font-semibold uppercase tracking-wide text-cafe-900/75">
                         Sitio web
                       </span>
                       <a

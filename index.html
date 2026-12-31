@@ -10,9 +10,54 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <style>
+      .carga { display: grid; min-height: 100vh; min-height: 100dvh; place-content: center; justify-items: center; padding: 1.5rem; background: #fbf8f4; color: #2b1a12; font: 500 1rem/1.5 'DM Sans', system-ui, sans-serif; text-align: center; }
+      .carga p { margin: 0; }
+      /* El arco se traza, la hoja brota del tallo y se abren sus nervios. Sin animación queda el logo completo. */
+      .carga-logo { width: 10rem; margin-bottom: 1.25rem; overflow: visible; fill: #2e1d16; }
+      .carga-arco, .carga-hoja, .carga-venas, .carga-nervio { animation: 3s var(--carga-delay, 0s) ease-in-out infinite both; }
+      .carga-arco { fill: none; stroke: #c99d55; stroke-width: 56; stroke-dasharray: 1 2; animation-name: carga-arco; }
+      .carga-hoja { transform-origin: 375px 61px; animation-name: carga-hoja; }
+      .carga-corte { stroke: #fbf8f4; stroke-width: 44; }
+      .carga-venas { fill: none; stroke: #5a4033; stroke-width: 7; stroke-linecap: round; animation-name: carga-venas; }
+      .carga-nervio { fill: #fbf8f4; transform-origin: 287px 206px; animation-name: carga-nervio; }
+      .carga-lenta { visibility: hidden; max-width: 18rem; margin-top: 0.5rem !important; font-size: 0.875rem; animation: carga-aviso 0s 8s forwards; }
+      @keyframes carga-arco {
+        0% { stroke-dashoffset: 1.01; }
+        30%, 82% { stroke-dashoffset: 0; }
+        100% { stroke-dashoffset: -1.01; }
+      }
+      @keyframes carga-hoja {
+        0%, 18% { transform: rotate(-55deg) scale(0); }
+        40% { transform: rotate(7deg) scale(1.06); }
+        49% { transform: rotate(-4deg) scale(0.98); }
+        57% { transform: none; }
+        68% { transform: rotate(3deg); }
+        80% { transform: none; }
+        96%, 100% { transform: rotate(35deg) scale(0); }
+      }
+      @keyframes carga-nervio { 0%, 36% { transform: scale(0); } 54%, 100% { transform: none; } }
+      @keyframes carga-venas { 0%, 46% { opacity: 0; } 64%, 100% { opacity: 1; } }
+      @keyframes carga-aviso { to { visibility: visible; } }
+      @media (prefers-reduced-motion: reduce) { .carga-logo * { animation: none; } }
+    </style>
   </head>
   <body class="bg-white text-cafe-900">
-    <div id="root"></div>
+    <div id="root">
+      <div class="carga" role="status">
+        <svg class="carga-logo" viewBox="0 0 500 440" aria-hidden="true">
+          <path class="carga-arco" pathLength="1" d="M452 423V250A201 201 0 0 0 50 250V262" />
+          <g class="carga-hoja">
+            <path class="carga-corte" d="M23 415C12 310 35 225 95 190C150 158 220 178 295 137C335 115 340 80 360 51L389 71C368 110 359 125 358 160C350 330 270 424 145 424L57 422Z" />
+            <path d="M23 415C12 310 35 225 95 190C150 158 220 178 295 137C335 115 340 80 360 51L389 71C368 110 359 125 358 160C350 330 270 424 145 424L57 422Z" />
+            <path class="carga-venas" d="M102 308Q108 260 135 220M175 275Q192 245 195 208M245 242Q246 205 258 178M175 305Q220 308 272 320M90 366Q145 352 200 372M245 265Q280 265 310 257M303 197Q315 195 330 190" />
+            <path class="carga-nervio" d="M287 206C250 250 200 260 150 280C90 305 50 350 23 415L12 442L50 442L57 422C75 370 110 330 160 305C210 280 255 265 287 206Z" />
+          </g>
+        </svg>
+        <p>Cargando...</p>
+        <p class="carga-lenta">Está tardando más de lo normal. Revisa tu conexión.</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import LogoLoader from '../components/LogoLoader'
 import CreateVenueForm from '../components/admin/CreateVenueForm'
 import VenueCard from '../components/admin/VenueCard'
 import { useAuth } from '../context/useAuth'
+import { getErrorText } from '../lib/errores'
 import { createVenueFromSignUp, getAdminVenues } from '../services/venueRepository'
 import AdminLoginPage from './AdminLoginPage'
 
@@ -33,7 +35,7 @@ export default function AdminDashboardPage() {
         if (active) setVenues(list)
       })
       .catch((err) => {
-        if (active) setError(err?.message || 'No se pudieron cargar tus negocios.')
+        if (active) setError(getErrorText(err, 'No se pudieron cargar tus negocios.'))
       })
       .finally(() => {
         if (active) setLoadingVenues(false)
@@ -45,11 +47,7 @@ export default function AdminDashboardPage() {
   }, [isConfigured, userId])
 
   if (loading) {
-    return (
-      <main className="grid min-h-screen place-items-center bg-[#fbf8f4] text-sm text-cafe-900/65">
-        Verificando sesión...
-      </main>
-    )
+    return <LogoLoader label="Verificando sesión..." />
   }
 
   if (!isConfigured || !user || needsPassword) {
@@ -77,7 +75,7 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
+      <main className="entra mx-auto max-w-5xl px-5 py-10 sm:px-8">
         {(loadingVenues || venues.length > 0) && (
           <h1 className="mb-8 font-display text-5xl leading-none tracking-tight">Mis negocios</h1>
         )}
@@ -88,10 +86,7 @@ export default function AdminDashboardPage() {
         )}
 
         {loadingVenues ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="h-96 animate-pulse rounded-3xl bg-cafe-900/10" />
-            <div className="h-96 animate-pulse rounded-3xl bg-cafe-900/10" />
-          </div>
+          <LogoLoader inline label="Cargando tus negocios..." />
         ) : venues.length === 0 ? (
           !error && <CreateVenueForm />
         ) : (

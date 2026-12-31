@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { getErrorText } from '../../lib/errores'
 import { resolveMediaUrl } from '../../lib/format'
 import { uploadVenueImage } from '../../services/venueRepository'
 
@@ -30,7 +31,7 @@ export default function ImageUploadField({
     try {
       onChange(await uploadVenueImage(venueId, folder, file))
     } catch (err) {
-      setError(err?.message || 'No se pudo subir la imagen.')
+      setError(getErrorText(err, 'No se pudo subir la imagen.'))
     } finally {
       setUploading(false)
       onUploadingChange?.(false)
@@ -52,14 +53,14 @@ export default function ImageUploadField({
           <img src={previewUrl} alt={label} className={previewClassName} />
         </div>
       ) : (
-        <div className="flex min-h-24 items-center justify-center gap-4 p-3 rounded-xl border border-dashed border-cafe-900/25 bg-cafe-50/50 text-xs text-cafe-900/55">
+        <div className="flex min-h-24 items-center justify-center gap-4 p-3 rounded-xl border border-dashed border-cafe-900/25 bg-cafe-50/50 text-sm text-cafe-900/75">
           {placeholder}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <label
           htmlFor={inputId}
-          className={`inline-flex cursor-pointer items-center rounded-full border border-cafe-700/30 bg-white px-4 py-1.5 text-xs font-semibold text-cafe-700 transition hover:bg-cafe-50 ${
+          className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-cafe-700/40 bg-white px-5 text-sm font-semibold has-[+:focus-visible]:outline has-[+:focus-visible]:outline-2 has-[+:focus-visible]:outline-offset-2 text-cafe-700 transition hover:bg-cafe-50 ${
             uploading ? 'pointer-events-none opacity-60' : ''
           }`}
         >
@@ -78,15 +79,15 @@ export default function ImageUploadField({
             type="button"
             onClick={handleRemove}
             disabled={uploading}
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-50"
+            className="min-h-[44px] rounded-full px-4 text-sm font-medium text-red-700 transition hover:bg-red-50"
           >
             Quitar
           </button>
         )}
       </div>
-      {hint && <p className="text-xs text-cafe-900/55">{hint}</p>}
+      {hint && <p className="text-sm text-cafe-900/75">{hint}</p>}
       {error && (
-        <p role="alert" className="text-xs font-medium text-red-700">
+        <p role="alert" className="text-sm font-medium text-red-700">
           {error}
         </p>
       )}

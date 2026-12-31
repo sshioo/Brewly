@@ -73,7 +73,6 @@ const TERMS = [
 function LegalPage({ title, sections, other }) {
   useEffect(() => {
     document.title = `${title} | Brewly`
-    window.scrollTo(0, 0)
   }, [title])
 
   return (

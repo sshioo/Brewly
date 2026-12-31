@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import VenueFields from '../components/admin/VenueFields'
 import { useAuth } from '../context/useAuth'
 import { authLinkFailed } from '../lib/supabase'
-import { requestPasswordReset, signUpWithEmail, updatePassword } from '../services/authService'
+import { requestPasswordReset, resendConfirmation, signUpWithEmail, updatePassword } from '../services/authService'
 
 const MODES = {
   login: { title: 'Administra tu negocio', action: 'Iniciar sesión' },
@@ -36,6 +36,7 @@ export default function AdminLoginPage() {
     authLinkFailed ? 'Ese enlace venció o ya se usó. Pide uno nuevo o inicia sesión.' : '',
   )
   const [notice, setNotice] = useState('')
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState('')
 
   const requested = params.get('modo')
   const mode = needsPassword ? 'nueva' : ['registro', 'olvido'].includes(requested) ? requested : 'login'
@@ -43,6 +44,7 @@ export default function AdminLoginPage() {
   function changeMode(next) {
     setError('')
     setNotice('')
+    setUnconfirmedEmail('')
     setParams(next === 'login' ? {} : { modo: next })
   }
 
@@ -51,12 +53,17 @@ export default function AdminLoginPage() {
     const { email, password, ...negocio } = Object.fromEntries(new FormData(event.currentTarget))
     setError('')
     setNotice('')
+    setUnconfirmedEmail('')
     setSubmitting(true)
     try {
       if (mode === 'login') await signIn(email, password)
       if (mode === 'registro') {
         const { session } = await signUpWithEmail(email, password, negocio)
-        if (!session) setNotice('Te enviamos un correo. Ábrelo y confirma tu cuenta para continuar.')
+        if (!session) {
+          // Supabase no dice si el correo ya tenía cuenta, para no revelarlo a extraños; en ese caso no envía nada.
+          setNotice('Te enviamos un correo. Ábrelo y confirma tu cuenta para continuar. Si ya tenías una cuenta con ese correo, no te llegará nada: inicia sesión.')
+          setUnconfirmedEmail(email)
+        }
       }
       if (mode === 'olvido') {
         await requestPasswordReset(email)
@@ -66,6 +73,20 @@ export default function AdminLoginPage() {
         await updatePassword(password)
         finishPassword()
       }
+    } catch (err) {
+      setError(getErrorMessage(err))
+      if (err?.code === 'email_not_confirmed') setUnconfirmedEmail(email)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleResend() {
+    setError('')
+    setSubmitting(true)
+    try {
+      await resendConfirmation(unconfirmedEmail)
+      setNotice('Listo, enviamos el correo otra vez. Revisa también la carpeta de spam.')
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -130,6 +151,16 @@ export default function AdminLoginPage() {
                   {submitting ? 'Un momento...' : MODES[mode].action}
                 </button>
               </form>
+            )}
+            {unconfirmedEmail && (
+              <>
+                {notice && error && (
+                  <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800">{error}</p>
+                )}
+                <button type="button" disabled={submitting} onClick={handleResend} className="cta-outline mt-4 w-full disabled:opacity-60">
+                  Reenviar correo de confirmación
+                </button>
+              </>
             )}
             {mode !== 'nueva' && (
               <div className="mt-4 flex flex-wrap justify-between gap-x-4">

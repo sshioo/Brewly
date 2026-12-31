@@ -10,7 +10,7 @@ import { getWhatsappUrl, isWhatsappConfigured } from '../lib/contact'
 
 const PLATFORM_ROWS = [
   {
-    title: 'Una carta que el local maneja solo',
+    title: 'Una carta que el negocio maneja solo',
     description:
       'Categorías, productos, precios, descripciones y disponibilidad se editan desde un panel sencillo. Si algo se agota, se marca en segundos y deja de mostrarse al público.',
   },
@@ -22,7 +22,7 @@ const PLATFORM_ROWS = [
   {
     title: 'Vista previa antes de estar visible',
     description:
-      'Cada cambio se puede revisar tal como se verá en el teléfono. Nada se publica hasta que el local decide que está listo.',
+      'Cada cambio se puede revisar tal como se verá en el teléfono. Nada se publica hasta que el negocio decide que está listo.',
   },
 ]
 
@@ -37,7 +37,7 @@ const AFTER = [
   'Un enlace fijo que siempre abre igual',
   'La carta y los horarios están al día',
   'Un QR listo para mesas, ventanas y redes',
-  'El local edita su contenido cuando quiere',
+  'El negocio edita su contenido cuando quiere',
 ]
 
 const STEPS = [
@@ -232,7 +232,7 @@ export default function LandingPage() {
           <div className="mx-auto grid max-w-6xl gap-14 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
             <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
               <h2 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
-                Todo lo que tu local necesita, <span className="italic">nada que sobre</span>
+                Todo lo que tu negocio necesita, <span className="italic">nada que sobre</span>
               </h2>
               <p className="mt-6 max-w-sm text-base leading-relaxed text-cafe-900/70">
                 Clara para quien visita, sencilla para quien administra. Los pedidos te
@@ -327,7 +327,7 @@ export default function LandingPage() {
                 Un solo acceso, en el bolsillo o en la mesa
               </h2>
               <p className="mt-3 text-base leading-relaxed text-cafe-900/70">
-                Comparte la dirección de tu local por WhatsApp o redes, y coloca el QR impreso donde
+                Comparte la dirección de tu tienda por WhatsApp o redes, y coloca el QR impreso donde
                 tus clientes lo vean. Siempre abre la carta actualizada.
               </p>
             </div>
@@ -347,7 +347,7 @@ export default function LandingPage() {
               </h2>
               <p className="mt-6 max-w-lg text-base leading-relaxed text-[#fbf8f4]/70">
                 Cada negocio mantiene su estilo y sus datos separados, sin rehacer una web desde cero
-                cada vez que sumas un nuevo local.
+                cada vez que sumas un nuevo negocio.
               </p>
             </div>
             <div data-reveal style={{ '--reveal-delay': '120ms' }} className="flex shrink-0 flex-col items-center gap-7">

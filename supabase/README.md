@@ -8,6 +8,7 @@ En un proyecto de Supabase (local con `supabase start` o en la nube):
    - `20261228000001_initial_schema.sql`
    - `20261228000002_storage_media.sql`
    - `20261231000001_create_my_venue.sql`
+   - `20261231000002_review_identity_changes.sql`
 2. Opcional para desarrollo, ejecuta `supabase/seed.sql` (crea dos locales ficticios `cafe-sol` publicado y `cafe-luna` borrador, además del borrador heredado `mia-piura` sin publicar).
 
 ## 2. Probar aislamiento RLS con dos locales ficticios
@@ -20,6 +21,8 @@ El script corre dentro de `BEGIN ... ROLLBACK` y verifica:
 - La clave foránea compuesta `(venue_id, category_id)` impide enlazar productos de un local con categorías de otro.
 - Un `editor` puede editar perfil/carta pero **no puede cambiar `slug`, `is_published`, eliminar el local ni gestionar membresías**.
 - `storage.objects` bloquea subidas en la carpeta `<venue_id>` de otro local.
+
+`supabase/tests/review_identity.sql` comprueba, también sin dejar registros, que un negocio aprobado vuelve a revisión si cambia de nombre, enlace o teléfono.
 
 ## 3. Crear usuarios y membresías de prueba
 

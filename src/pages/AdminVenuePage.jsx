@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import LogoLoader from '../components/LogoLoader'
 import QrShareCard from '../components/admin/QrShareCard'
 import VenueCategoriesTab from '../components/admin/VenueCategoriesTab'
 import VenueDesignTab from '../components/admin/VenueDesignTab'
@@ -7,6 +8,8 @@ import VenueProductsTab from '../components/admin/VenueProductsTab'
 import VenueProfileTab from '../components/admin/VenueProfileTab'
 import VenueReviewNotice from '../components/admin/VenueReviewNotice'
 import { useAuth } from '../context/useAuth'
+import { getErrorText } from '../lib/errores'
+import { useUnsavedWarning } from '../lib/useUnsavedWarning'
 import { getAdminVenueBySlug, setVenuePublished } from '../services/venueRepository'
 import AdminLoginPage from './AdminLoginPage'
 
@@ -27,6 +30,10 @@ export default function AdminVenuePage() {
   const [state, setState] = useState({ status: 'loading', venue: null })
   const [publishBusy, setPublishBusy] = useState(false)
   const [publishStatus, setPublishStatus] = useState({ type: '', message: '' })
+
+  const [profileDirty, setProfileDirty] = useState(false)
+  const [designDirty, setDesignDirty] = useState(false)
+  useUnsavedWarning(profileDirty || designDirty)
 
   const loadVenue = useCallback(async () => {
     try {
@@ -61,11 +68,7 @@ export default function AdminVenuePage() {
   }, [state.venue?.name])
 
   if (loading) {
-    return (
-      <main className="grid min-h-screen place-items-center bg-[#fbf8f4] text-sm text-cafe-900/65">
-        Verificando sesión...
-      </main>
-    )
+    return <LogoLoader label="Verificando sesión..." />
   }
 
   if (!isConfigured || !user) {
@@ -73,20 +76,16 @@ export default function AdminVenuePage() {
   }
 
   if (state.status === 'loading') {
-    return (
-      <main className="grid min-h-screen place-items-center bg-[#fbf8f4] text-sm text-cafe-900/65">
-        Cargando negocio...
-      </main>
-    )
+    return <LogoLoader label="Cargando negocio..." />
   }
 
   if (state.status !== 'ok' || !state.venue) {
     return (
       <main className="grid min-h-screen place-items-center bg-[#fbf8f4] px-6 text-center">
         <div className="max-w-md">
-          <h1 className="text-2xl font-semibold text-cafe-900">No encontramos este local</h1>
+          <h1 className="text-2xl font-semibold text-cafe-900">No encontramos este negocio</h1>
           <p className="mt-2 text-sm text-cafe-900/65">
-            Verifica el enlace o asegúrate de tener membresía en este negocio.
+            Verifica el enlace o entra con la cuenta que lo administra.
           </p>
           <Link
             to="/admin"
@@ -126,7 +125,7 @@ export default function AdminVenuePage() {
     } catch (err) {
       setPublishStatus({
         type: 'error',
-        message: err?.message || 'No se pudo cambiar el estado de publicación.',
+        message: getErrorText(err, 'No se pudo cambiar el estado de publicación.'),
       })
     } finally {
       setPublishBusy(false)
@@ -140,15 +139,15 @@ export default function AdminVenuePage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/admin"
-              className="rounded-full border border-cafe-900/15 px-3 py-1 text-xs font-medium text-cafe-900/75 hover:bg-cafe-50"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-cafe-900/20 px-4 text-sm font-medium hover:bg-cafe-50"
             >
-              ← Mis locales
+              ← Mis negocios
             </Link>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-semibold leading-tight">{venue.name}</h1>
+                <h1 className="break-words text-xl font-semibold leading-tight">{venue.name}</h1>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                     venue.isPublished
                       ? 'bg-emerald-100 text-emerald-900'
                       : 'bg-amber-100 text-amber-900'
@@ -157,7 +156,7 @@ export default function AdminVenuePage() {
                   {venue.isPublished ? 'Publicada' : 'Borrador'}
                 </span>
               </div>
-              <p className="text-xs text-cafe-900/55">
+              <p className="break-all text-sm text-cafe-900/75">
                 /c/{venue.slug} · {isOwner ? 'Propietario' : 'Editor'}
               </p>
             </div>
@@ -166,21 +165,22 @@ export default function AdminVenuePage() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to={`/admin/${venue.slug}/preview`}
-              className="rounded-full border border-cafe-700/30 px-4 py-1.5 text-xs font-semibold text-cafe-700 transition hover:bg-cafe-50"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-cafe-700/40 px-5 text-sm font-semibold text-cafe-700 transition hover:bg-cafe-50"
             >
               Vista previa
             </Link>
             <button
               type="button"
+              data-leaves
               onClick={signOut}
-              className="rounded-full border border-cafe-900/15 px-4 py-1.5 text-xs font-medium text-cafe-900/75 hover:bg-cafe-50"
+              className="min-h-[44px] rounded-full border border-cafe-900/20 px-5 text-sm font-medium hover:bg-cafe-50"
             >
               Salir
             </button>
           </div>
         </div>
 
-        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-5 sm:px-8" aria-label="Secciones de edición">
+        <nav className="mx-auto flex max-w-5xl flex-wrap gap-1.5 px-5 pb-4 sm:px-8" aria-label="Secciones de edición">
           {TABS.map((tab) => {
             const selected = activeTab === tab.id
             return (
@@ -189,10 +189,10 @@ export default function AdminVenuePage() {
                 type="button"
                 aria-current={selected ? 'page' : undefined}
                 onClick={() => setActiveTab(tab.id)}
-                className={`shrink-0 border-b-2 px-4 py-3 text-sm font-medium transition ${
+                className={`min-h-[44px] rounded-full px-4 text-sm font-medium transition ${
                   selected
-                    ? 'border-cafe-700 text-cafe-900'
-                    : 'border-transparent text-cafe-900/60 hover:text-cafe-900'
+                    ? 'bg-cafe-900 text-white'
+                    : 'text-cafe-900/80 hover:bg-cafe-50'
                 }`}
               >
                 {tab.label}
@@ -202,14 +202,14 @@ export default function AdminVenuePage() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8">
-        {!venue.isPublished && <VenueReviewNotice venueId={venue.id} />}
+      <main className="entra mx-auto max-w-5xl px-5 py-8 sm:px-8">
+        <VenueReviewNotice venue={venue} />
         {/* Perfil y Diseño siguen montados al cambiar de pestaña para no perder lo que no se guardó. */}
         <div hidden={activeTab !== 'profile'}>
-          <VenueProfileTab key={venue.id} venue={venue} onSaved={loadVenue} />
+          <VenueProfileTab key={venue.id} venue={venue} onSaved={loadVenue} onDirtyChange={setProfileDirty} />
         </div>
         <div hidden={activeTab !== 'design'}>
-          <VenueDesignTab key={venue.id} venue={venue} onSaved={loadVenue} />
+          <VenueDesignTab key={venue.id} venue={venue} onSaved={loadVenue} onDirtyChange={setDesignDirty} />
         </div>
         {activeTab === 'categories' && (
           <VenueCategoriesTab venue={venue} onSaved={loadVenue} />
@@ -300,7 +300,7 @@ export default function AdminVenuePage() {
                 </button>
                 {!isOwner && (
                   <span className="text-sm text-cafe-900/75">
-                    Solo el propietario del local puede publicar o despublicar la tienda.
+                    Solo el propietario del negocio puede publicar o despublicar la tienda.
                   </span>
                 )}
               </div>
