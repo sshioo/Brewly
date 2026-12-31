@@ -21,7 +21,7 @@ El nombre "Brewly" combina "brew" (café) con el sufijo "-ly" que sugiere un est
 
 ## 🏗️ ARQUITECTURA
 
-### Frontend (`clickcafe/`)
+### Frontend (`brewly/`)
 - **React 19 + Vite 7** - Build rápido, HMR instantáneo
 - **React Router 7** - Navegación SPA: `/`, `/c/:slug`, `/admin`, `/admin/:slug`
 - **Tailwind CSS 3** - Estilo utilitario-first, paleta `cafe-900/700/500/300` sobre `#fbf8f4`
@@ -29,7 +29,7 @@ El nombre "Brewly" combina "brew" (café) con el sufijo "-ly" que sugiere un est
 - **Animaciones CSS** - Movement sobrio, `prefers-reduced-motion` respetado
 - **OmniRoute** - Gateway IA con auto-fallback a múltiples proveedores
 
-### Backend (`clickcafe/backend/`)
+### Backend (`brewly/backend/`)
 - **Rust 1.101 + Axum** - API performática, seguridad por defecto
 - **SQLx** - Migraciones y queries type-safe
 - **JWT ES256** - Validación criptográfica de tokens
@@ -191,7 +191,7 @@ Foto del menú → Upload Supabase Storage → API Rust → PostgreSQL con RLS �
 ## 📁 ESTRUCTURA DEL PROYECTO
 
 ```
-clickcafe/
+brewly/
 ├── src/              # Frontend React + Vite
 │   ├── pages/        # Rutas principales
 │   │   ├── LandingPage.jsx  # Landing page principal
@@ -225,7 +225,7 @@ clickcafe/
 ├── public/           # Archivos públicos
 │   ├── hero.jpg      # Hero image (pending)
 │   ├── hero.png      # Hero PNG (pending)
-│   ├── banner.jpeg   # Banner principal (pending)
+│   ├── banner.jpg    # Banner principal (pending)
 │   ├── icon-brewly.jpeg  # Favicon ✅
 │   └── vite.svg      # Vite favicon
 │

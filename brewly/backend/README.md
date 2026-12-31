@@ -47,7 +47,7 @@ Backend en Rust para Brewly manteniendo **Supabase** como proveedor de PostgreSQ
 Prerrequisitos ya instalados en este equipo: **Visual Studio 2022 Build Tools** (carga C++) y **Rustup / stable-x86_64-pc-windows-msvc**. Si abres una terminal nueva y `cargo` no se reconoce, cierra y vuelve a abrirla (o agrega `%USERPROFILE%\.cargo\bin` al PATH de la sesión).
 
 ```powershell
-cd clickcafe\backend
+cd brewly\backend
 Copy-Item .env.example .env   # completa DATABASE_URL y los valores reales
 cargo check
 cargo build

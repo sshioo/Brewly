@@ -104,7 +104,7 @@ La importación desde foto/PDF no se considera garantizada en el MVP. Primero se
 
 **Decisión:** construir la API de negocio de Brewly en **Rust (`axum` + `sqlx` + `tokio`)** dentro de `backend/`, manteniendo **Supabase** para PostgreSQL (con RLS), Auth y Storage.
 
-- `clickcafe-api` compila localmente (`cargo check`, `cargo build`, `cargo test` OK con Rust 1.101 + MSVC). `src/services/venueRepository.js` ya enruta las lecturas y escrituras de locales, categorías y productos a la API Rust cuando `VITE_API_BASE_URL` está definida, con fallback a `supabase-js` cuando no lo está. `authService.js` y Supabase Storage se mantienen en el cliente.
+- `brewly-api` compila localmente (`cargo check`, `cargo build`, `cargo test` OK con Rust 1.101 + MSVC). `src/services/venueRepository.js` ya enruta las lecturas y escrituras de locales, categorías y productos a la API Rust cuando `VITE_API_BASE_URL` está definida, con fallback a `supabase-js` cuando no lo está. `authService.js` y Supabase Storage se mantienen en el cliente.
 - El proyecto Supabase `clickcafe` firma los JWT con **ES256 (P-256)**; la API Rust verifica cada token criptográficamente contra el JWKS público (`/auth/v1/.well-known/jwks.json`), validando `exp`, `iss`, `aud = "authenticated"` y rechazando sesiones anónimas.
 - **No saltarse RLS:** cada petición abre una transacción con `SET LOCAL ROLE anon` o `SET LOCAL ROLE authenticated` + `request.jwt.claims` (en `backend/src/db.rs`), y en producción se recomienda un rol de base de datos dedicado `clickcafe_api` con `NOINHERIT`, `NOSUPERUSER` y `NOBYPASSRLS`.
 - Las rutas de subida de imágenes seguirán apoyándose en Supabase Storage (o endpoints firmados cuando haga falta).

@@ -14,10 +14,10 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/* \
     && useradd --system --create-home appuser
 
-COPY --from=builder /app/target/release/clickcafe-api /usr/local/bin/clickcafe-api
+COPY --from=builder /app/target/release/brewly-api /usr/local/bin/brewly-api
 
 USER appuser
 ENV PORT=8080
 EXPOSE 8080
 
-CMD ["clickcafe-api"]
+CMD ["brewly-api"]
