@@ -2,7 +2,7 @@
 
 <h3 align="center">La página propia de tu restaurante, heladería, juguería, cafetería o panadería.</h3>
 
-<p align="center">Tus clientes encuentran la carta, los precios, el horario y cómo llegar. Tú lo actualizas sin depender de nadie.</p>
+<p align="center">Tus clientes ven la carta, arman su pedido y te lo envían por WhatsApp. Tú lo actualizas todo sin depender de nadie.</p>
 
 ## Nuestro propósito
 
@@ -13,6 +13,7 @@ Brewly existe para que cualquier negocio de comida, por pequeño que sea, tenga 
 | Hoy | Con Brewly |
 | --- | --- |
 | La carta se pierde entre fotos y mensajes | Un enlace fijo que siempre abre tu carta |
+| Los pedidos llegan de a pocos y sin total | Un solo mensaje con el pedido y el total |
 | Los precios quedan desactualizados | Cambias un precio y listo |
 | Reenvías el menú a cada persona | Compartes tu enlace o tu código QR |
 | Dependes de alguien para cada cambio | Lo editas tú, cuando quieras |
@@ -23,22 +24,32 @@ Brewly existe para que cualquier negocio de comida, por pequeño que sea, tenga 
 
 Escanean tu QR o abren tu enlace. Sin descargar nada y sin crear una cuenta.
 
-![La página en el celular: si está abierto, la carta con precios, y el horario con la ubicación](docs/imagenes/tienda-celular.png)
+![Tres celulares: entran a la tienda, eligen productos de la carta y envían el pedido por WhatsApp](docs/imagenes/pedidos-whatsapp.png)
 
-- **Si estás abierto ahora** y a qué hora cierras.
-- **Tu carta ordenada** por categorías, con precios y fotos. Si aún no tienes foto, el producto lleva un dibujo.
-- **Pedidos por WhatsApp.** Eligen sus productos, ven el total y te envían el pedido ya escrito.
-- **Cómo llegar** a tu local.
+- **Piden en un momento.** Eligen productos y cantidades, ven el total y dejan una nota, como "sin cebolla".
+- **Te escriben por WhatsApp** con el pedido ya redactado. Tú lo confirmas y coordinas el pago en el chat.
+- **Saben si estás abierto** y a qué hora cierras.
+- **Encuentran tu local** con un toque en "Cómo llegar".
 
-## Lo que controlas tú
+## Una tienda con tu estilo
+
+Empiezas con un diseño hecho para tu rubro y lo haces tuyo. La tienda cambia frente a ti mientras eliges.
+
+![Panel de diseño con combinaciones de colores y la tienda en vivo al lado](docs/imagenes/diseno-en-vivo.png)
+
+- **Colores:** combinaciones listas, o los tuyos.
+- **Carta:** en lista, en vitrina o como un menú impreso.
+- **Imágenes:** tu logo y tus fotos. Si un producto aún no tiene foto, lleva un dibujo.
+- **Sin apuros:** nadie ve los cambios hasta que los guardas.
+
+## Tu carta, siempre al día
 
 Un panel sencillo, pensado para quien atiende un negocio y no tiene tiempo que perder.
 
-![Panel para editar productos y precios, junto a la página que ve el cliente](docs/imagenes/panel-productos.png)
+![Panel de productos con precios y un interruptor para marcar lo agotado](docs/imagenes/panel-de-productos.png)
 
-- **¿Se acabó algo?** Márcalo como agotado y deja de aparecer en tu carta.
+- **¿Se acabó algo?** Apágalo con un toque y deja de aparecer en tu carta.
 - **¿Subió un precio?** Cámbialo en el momento.
-- **¿Quieres tu estilo?** Empieza con el diseño de tu rubro, cambia los colores y sube tus fotos.
 - **¿Aún no está lista?** Mira la vista previa y publícala cuando te guste.
 - **¿Mesas, vitrina o redes?** Usa tu código QR donde quieras.
 
@@ -46,7 +57,7 @@ Un panel sencillo, pensado para quien atiende un negocio y no tiene tiempo que p
 
 1. **Creas tu cuenta.** Pones el nombre, la ubicación y el tipo de negocio, y tu página se arma sola. Verificamos cada negocio antes de publicarlo.
 2. **Pones tu carta.** Cambias los productos de muestra por los tuyos, con precios y fotos.
-3. **La revisas y la publicas.** Compartes tu enlace y tu QR.
+3. **La revisas y la publicas.** Compartes tu enlace y tu QR, y empiezas a recibir pedidos.
 
 ![Tu carta merece su propia dirección](docs/imagenes/cierre.png)
 
