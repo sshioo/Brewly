@@ -3,6 +3,7 @@ import test from 'node:test'
 import { getPaletas } from '../src/data/paletas.js'
 import { PLANTILLAS, PLANTILLA_OTRO } from '../src/data/plantillas.js'
 import { pickFoodArt } from '../src/lib/foodArt.js'
+import { getOrderLines, getOrderMessage, setQuantity } from '../src/lib/pedido.js'
 import { isValidRuc } from '../src/lib/ruc.js'
 import { toSlug } from '../src/lib/slug.js'
 import { buildSql } from './nuevo-negocio.mjs'
@@ -62,4 +63,24 @@ test('cada rubro ofrece combinaciones válidas y empieza por la suya', () => {
       for (const key of ['primary', 'accent', 'background']) assert.match(item[key], /^#[0-9a-f]{6}$/)
     }
   }
+})
+
+test('el pedido suma bien e ignora lo agotado o retirado', () => {
+  const products = [
+    { id: 'a', name: 'Dos bolas', priceCents: 1050, isAvailable: true },
+    { id: 'b', name: 'Paleta', priceCents: 500, isAvailable: false },
+    { id: 'c', name: 'Copa', priceCents: 1500, isAvailable: true },
+  ]
+  let cart = setQuantity({}, 'a', 3)
+  cart = setQuantity(cart, 'b', 2)
+  cart = setQuantity(cart, 'retirado', 1)
+  cart = setQuantity(setQuantity(cart, 'c', 1), 'c', 0)
+  assert.equal(setQuantity(cart, 'a', 500).a, 99)
+
+  const lines = getOrderLines(cart, products)
+  const formatPrice = (cents) => (cents / 100).toFixed(2)
+  assert.equal(
+    getOrderMessage({ venueName: 'Copo', lines, name: ' Ana ', note: '', formatPrice }),
+    'Hola, quiero hacer un pedido en *Copo*:\n\n3 x Dos bolas: 31.50\n\n*Total: 31.50*\n\nNombre: Ana',
+  )
 })

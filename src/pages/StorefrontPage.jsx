@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import ProductList from '../components/ProductList'
 import HeroEdge from '../components/store/HeroEdge'
 import HeroScene from '../components/store/HeroScene'
+import OrderPanel from '../components/store/OrderPanel'
 import { getIdentidad } from '../data/identidades'
 import {
   getMapsUrl,
@@ -13,10 +14,21 @@ import {
   normalizeTheme,
   normalizeWebsiteUrl,
 } from '../lib/format'
+import { getOrderLines, setQuantity } from '../lib/pedido'
+
+function readCart(key) {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(key)) ?? {}
+  } catch {
+    return {}
+  }
+}
 
 export default function StorefrontPage({ venue, isPreview = false, showPreviewBar = isPreview, demoBanner = false, backToAdminUrl = null, shareable = true }) {
   const [selectedCategoryId, setSelectedCategoryId] = useState('all')
   const [copied, setCopied] = useState(false)
+  const cartKey = `brewly:pedido:${venue.id}`
+  const [cart, setCart] = useState(() => readCart(cartKey))
 
   const theme = useMemo(() => normalizeTheme(venue.theme), [venue.theme])
   const identity = getIdentidad(theme.rubro)
@@ -50,6 +62,9 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
   const openStatus = getOpenStatus(venue.openHours, venue.timezone)
   const whatsappUrl = getWhatsappLink(venue.phone)
   const mapsUrl = getMapsUrl(venue.name, venue.address)
+  // Las plantillas de muestra (shareable = false) dejan armar el pedido sin enviarlo.
+  const canOrder = !demoBanner && Boolean(whatsappUrl || !shareable)
+  const orderLines = canOrder ? getOrderLines(cart, products) : []
 
   const hasContactDetails = Boolean(
     venue.address || venue.phone || venue.email || venue.instagram || venue.website,
@@ -65,9 +80,22 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
       : `${venue.name} | Brewly`
   }, [venue.name, isPreview])
 
+  // Al volver de WhatsApp el navegador puede recargar la página; el pedido debe seguir ahí.
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(cartKey, JSON.stringify(cart))
+    } catch {
+      // Sin almacenamiento, el pedido vive mientras la página esté abierta.
+    }
+  }, [cartKey, cart])
+
   useEffect(() => {
     setSelectedCategoryId('all')
   }, [venue.id])
+
+  function changeQuantity(productId, quantity) {
+    setCart((prev) => setQuantity(prev, productId, quantity))
+  }
 
   async function shareStoreLink() {
     const publicUrl = `${window.location.origin}/c/${venue.slug}`
@@ -272,7 +300,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
                 {category.name}
               </h3>
               {category.description && <p className="mt-1 text-base text-cafe-900/75">{category.description}</p>}
-              <ProductList layout={theme.layout} rubro={theme.rubro} font={identity.font} products={groupProducts} venue={venue} isPreview={isPreview} />
+              <ProductList layout={theme.layout} rubro={theme.rubro} font={identity.font} products={groupProducts} venue={venue} isPreview={isPreview} cart={cart} onQuantityChange={canOrder ? changeQuantity : undefined} />
             </section>
           ))}
           {menuGroups.length === 0 && (
@@ -369,12 +397,24 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
         )}
       </main>
 
-      <footer className="border-t border-cafe-900/10 bg-white">
+      <footer className={`border-t border-cafe-900/10 bg-white ${orderLines.length ? 'pb-24' : ''}`}>
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-7 text-sm text-cafe-900/65 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <span>{venue.name}</span>
           <span>Tu carta, siempre al día con Brewly</span>
         </div>
       </footer>
+
+      {canOrder && (
+        <OrderPanel
+          venue={venue}
+          font={identity.font}
+          lines={orderLines}
+          whatsappUrl={whatsappUrl}
+          openStatus={openStatus}
+          onChange={changeQuantity}
+          onClear={() => setCart({})}
+        />
+      )}
     </div>
   )
 }

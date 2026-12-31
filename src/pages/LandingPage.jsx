@@ -235,8 +235,8 @@ export default function LandingPage() {
                 Todo lo que tu local necesita, <span className="italic">nada que sobre</span>
               </h2>
               <p className="mt-6 max-w-sm text-base leading-relaxed text-cafe-900/70">
-                Clara para quien visita, sencilla para quien administra. Pedidos en línea y pagos
-                llegarán en una siguiente etapa.
+                Clara para quien visita, sencilla para quien administra. Los pedidos te
+                llegan escritos a tu WhatsApp; los pagos en línea vendrán en una siguiente etapa.
               </p>
             </div>
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CURRENCY_OPTIONS, mergeWithDefaultOpenHours } from '../../lib/format'
+import { CURRENCY_OPTIONS, getWhatsappLink, mergeWithDefaultOpenHours } from '../../lib/format'
 import { updateVenueProfile } from '../../services/venueRepository'
 
 export default function VenueProfileTab({ venue, onSaved }) {
@@ -148,9 +148,18 @@ export default function VenueProfileTab({ venue, onSaved }) {
               id="venue-phone"
               type="tel"
               value={form.phone}
+              aria-describedby="venue-phone-hint"
               onChange={(event) => updateField('phone', event.target.value)}
               className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
             />
+            <p
+              id="venue-phone-hint"
+              className={`mt-1 text-xs ${getWhatsappLink(form.phone) ? 'text-emerald-800' : 'text-amber-800'}`}
+            >
+              {getWhatsappLink(form.phone)
+                ? 'Aquí te llegarán los pedidos.'
+                : 'Para recibir pedidos, escribe el número con código de país. Ej. +51 999 999 999.'}
+            </p>
           </div>
           <div>
             <label htmlFor="venue-email" className="block text-sm font-medium text-cafe-900">

@@ -55,7 +55,7 @@ export default function TemplatesPage() {
             Ver todas
           </Link>
         </div>
-        <StorefrontPage venue={toSampleVenue(plantilla)} shareable={false} />
+        <StorefrontPage key={plantilla.id} venue={toSampleVenue(plantilla)} shareable={false} />
       </>
     )
   }

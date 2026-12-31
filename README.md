@@ -27,7 +27,7 @@ Escanean tu QR o abren tu enlace. Sin descargar nada y sin crear una cuenta.
 
 - **Si estás abierto ahora** y a qué hora cierras.
 - **Tu carta ordenada** por categorías, con precios y fotos. Si aún no tienes foto, el producto lleva un dibujo.
-- **Tu WhatsApp** a un toque, para escribirte directamente.
+- **Pedidos por WhatsApp.** Eligen sus productos, ven el total y te envían el pedido ya escrito.
 - **Cómo llegar** a tu local.
 
 ## Lo que controlas tú
