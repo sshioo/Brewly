@@ -1,24 +1,47 @@
 import { useState } from 'react'
 import { CURRENCY_OPTIONS, getWhatsappLink, mergeWithDefaultOpenHours } from '../../lib/format'
 import { updateVenueProfile } from '../../services/venueRepository'
+import Switch from './Switch'
+
+const FIELD = 'mt-1 w-full rounded-xl border border-cafe-900/20 bg-white px-3.5 py-2.5 text-base focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20'
+const TIME = 'min-h-[44px] rounded-xl border border-cafe-900/20 px-2.5 text-base focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20'
+
+const savedProfile = (venue) => ({
+  name: venue.name ?? '',
+  description: venue.description ?? '',
+  address: venue.address ?? '',
+  phone: venue.phone ?? '',
+  email: venue.email ?? '',
+  instagram: venue.instagram ?? '',
+  website: venue.website ?? '',
+  currency: venue.currency ?? 'PEN',
+  locale: venue.locale ?? 'es-PE',
+  openHours: mergeWithDefaultOpenHours(venue.openHours),
+})
+
+function Section({ title, hint, children }) {
+  return (
+    <section className="grid gap-x-10 gap-y-5 rounded-3xl bg-white p-5 sm:p-8 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <div>
+        <h2 className="font-display text-3xl leading-none tracking-tight">{title}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-cafe-900/75">{hint}</p>
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  )
+}
 
 export default function VenueProfileTab({ venue, onSaved }) {
-  const [form, setForm] = useState(() => ({
-    name: venue.name ?? '',
-    description: venue.description ?? '',
-    address: venue.address ?? '',
-    phone: venue.phone ?? '',
-    email: venue.email ?? '',
-    instagram: venue.instagram ?? '',
-    website: venue.website ?? '',
-    currency: venue.currency ?? 'PEN',
-    locale: venue.locale ?? 'es-PE',
-    openHours: mergeWithDefaultOpenHours(venue.openHours),
-  }))
+  const [form, setForm] = useState(() => savedProfile(venue))
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState({ type: '', message: '' })
+  const dirty = JSON.stringify(form) !== JSON.stringify(savedProfile(venue))
+  // Tras guardar, un cambio nuevo vuelve a mostrar "Sin guardar".
+  const saved = status.type === 'success' && !dirty
+  const receivesOrders = Boolean(getWhatsappLink(form.phone))
 
   function updateField(field, value) {
+    setStatus({ type: '', message: '' })
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
@@ -29,6 +52,13 @@ export default function VenueProfileTab({ venue, onSaved }) {
         i === index ? { ...entry, [field]: value } : entry,
       ),
     }))
+  }
+
+  function copyFirstDay() {
+    setForm((prev) => {
+      const { closed, open, close } = prev.openHours[0]
+      return { ...prev, openHours: prev.openHours.map((entry) => ({ ...entry, closed, open, close })) }
+    })
   }
 
   function handleCurrencyChange(code) {
@@ -49,9 +79,11 @@ export default function VenueProfileTab({ venue, onSaved }) {
     setSaving(true)
     setStatus({ type: '', message: '' })
     try {
-      await updateVenueProfile(venue.id, { ...venue, ...form })
-      setStatus({ type: 'success', message: 'Perfil guardado correctamente.' })
+      const clean = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]))
+      await updateVenueProfile(venue.id, { ...venue, ...clean })
+      setForm(clean)
       await onSaved()
+      setStatus({ type: 'success', message: 'Perfil guardado.' })
     } catch (err) {
       setStatus({ type: 'error', message: err?.message || 'No se pudieron guardar los cambios.' })
     } finally {
@@ -59,205 +91,94 @@ export default function VenueProfileTab({ venue, onSaved }) {
     }
   }
 
-  return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      <section className="rounded-2xl border border-cafe-900/10 bg-white p-6">
-        <h2 className="text-lg font-semibold text-cafe-900">Identidad de la tienda</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <label htmlFor="venue-name" className="block text-sm font-medium text-cafe-900">
-              Nombre del negocio
-            </label>
-            <input
-              id="venue-name"
-              type="text"
-              required
-              value={form.name}
-              onChange={(event) => updateField('name', event.target.value)}
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-            />
-          </div>
+  const textField = (field, label, props) => (
+    <label className="block text-sm font-medium">
+      {label}
+      <input type="text" value={form[field]} onChange={(event) => updateField(field, event.target.value)} className={FIELD} {...props} />
+    </label>
+  )
 
-          <div className="sm:col-span-2">
-            <label htmlFor="venue-description" className="block text-sm font-medium text-cafe-900">
-              Descripción breve
-            </label>
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <Section title="Tu negocio" hint="Es lo primero que se lee en tu tienda y en tu cartel.">
+        <div className="space-y-4">
+          {textField('name', 'Nombre del negocio', { id: 'venue-name', required: true })}
+          <label className="block text-sm font-medium">
+            Descripción breve
             <textarea
-              id="venue-description"
-              rows={3}
+              rows={2}
               value={form.description}
               onChange={(event) => updateField('description', event.target.value)}
               placeholder="Ej. Helados artesanales, jugos naturales o cocina casera."
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
+              className={FIELD}
             />
-          </div>
-
-          <div>
-            <label htmlFor="venue-currency" className="block text-sm font-medium text-cafe-900">
-              Moneda
-            </label>
-            <select
-              id="venue-currency"
-              value={form.currency}
-              onChange={(event) => handleCurrencyChange(event.target.value)}
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 bg-white px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-            >
+          </label>
+          <label className="block text-sm font-medium">
+            Moneda de tus precios
+            <select value={form.currency} onChange={(event) => handleCurrencyChange(event.target.value)} className={FIELD}>
               {CURRENCY_OPTIONS.map((option) => (
                 <option key={option.code} value={option.code}>
                   {option.label}
                 </option>
               ))}
             </select>
-          </div>
-
-          <div>
-            <label htmlFor="venue-slug" className="block text-sm font-medium text-cafe-900">
-              Enlace (slug)
-            </label>
-            <input
-              id="venue-slug"
-              type="text"
-              readOnly
-              value={`/c/${venue.slug}`}
-              className="mt-1 w-full rounded-xl border border-cafe-900/15 bg-cafe-50/50 px-3.5 py-2.5 text-sm text-cafe-900/70"
-            />
-          </div>
+          </label>
         </div>
-      </section>
+      </Section>
 
-      <section className="rounded-2xl border border-cafe-900/10 bg-white p-6">
-        <h2 className="text-lg font-semibold text-cafe-900">Ubicación y contacto</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <Section title="Contacto" hint="Lo que dejes vacío no aparece en tu tienda.">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="venue-address" className="block text-sm font-medium text-cafe-900">
-              Dirección o referencia
-            </label>
-            <input
-              id="venue-address"
-              type="text"
-              value={form.address}
-              onChange={(event) => updateField('address', event.target.value)}
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-            />
-          </div>
-          <div>
-            <label htmlFor="venue-phone" className="block text-sm font-medium text-cafe-900">
-              Teléfono / WhatsApp
-            </label>
-            <input
-              id="venue-phone"
-              type="tel"
-              value={form.phone}
-              aria-describedby="venue-phone-hint"
-              onChange={(event) => updateField('phone', event.target.value)}
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-            />
-            <p
-              id="venue-phone-hint"
-              className={`mt-1 text-xs ${getWhatsappLink(form.phone) ? 'text-emerald-800' : 'text-amber-800'}`}
-            >
-              {getWhatsappLink(form.phone)
+            {textField('phone', 'WhatsApp', { id: 'venue-phone', type: 'tel', placeholder: '+51 999 999 999', 'aria-describedby': 'venue-phone-hint' })}
+            <p id="venue-phone-hint" className={`mt-1.5 text-sm ${receivesOrders ? 'text-emerald-800' : 'text-amber-800'}`}>
+              {receivesOrders
                 ? 'Aquí te llegarán los pedidos.'
                 : 'Para recibir pedidos, escribe el número con código de país. Ej. +51 999 999 999.'}
             </p>
           </div>
-          <div>
-            <label htmlFor="venue-email" className="block text-sm font-medium text-cafe-900">
-              Correo público
-            </label>
-            <input
-              id="venue-email"
-              type="email"
-              value={form.email}
-              onChange={(event) => updateField('email', event.target.value)}
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-            />
+          <div className="sm:col-span-2">
+            {textField('address', 'Dirección y referencia', { placeholder: 'Ej. Av. Grau 120, frente a la plaza' })}
           </div>
-          <div>
-            <label htmlFor="venue-instagram" className="block text-sm font-medium text-cafe-900">
-              Instagram
-            </label>
-            <input
-              id="venue-instagram"
-              type="text"
-              value={form.instagram}
-              onChange={(event) => updateField('instagram', event.target.value)}
-              placeholder="@tunegocio"
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-            />
-          </div>
-          <div>
-            <label htmlFor="venue-website" className="block text-sm font-medium text-cafe-900">
-              Sitio web (opcional)
-            </label>
-            <input
-              id="venue-website"
-              type="text"
-              value={form.website}
-              onChange={(event) => updateField('website', event.target.value)}
-              placeholder="https://..."
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-            />
-          </div>
+          {textField('instagram', 'Instagram', { placeholder: '@tunegocio' })}
+          {textField('email', 'Correo público', { type: 'email' })}
+          <div className="sm:col-span-2">{textField('website', 'Otra página web', { placeholder: 'https://...' })}</div>
         </div>
-      </section>
+      </Section>
 
-      <section className="rounded-2xl border border-cafe-900/10 bg-white p-6">
-        <h2 className="text-lg font-semibold text-cafe-900">Horarios de atención</h2>
-        <div className="mt-4 divide-y divide-cafe-900/10">
+      <Section title="Horario" hint="Tu tienda avisa sola si estás abierto o cerrado.">
+        <ul className="divide-y divide-cafe-900/10">
           {form.openHours.map((entry, index) => (
-            <div key={entry.day} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <span className="w-28 text-sm font-medium text-cafe-900">{entry.day}</span>
-              <label className="flex items-center gap-2 text-xs text-cafe-900/75">
-                <input
-                  type="checkbox"
-                  checked={entry.closed}
-                  onChange={(event) => updateHour(index, 'closed', event.target.checked)}
-                  className="rounded border-cafe-900/30 text-cafe-700 focus:ring-cafe-700"
-                />
-                Cerrado
-              </label>
+            <li key={entry.day} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+              <span className="w-24 text-base font-medium">{entry.day}</span>
+              <Switch checked={!entry.closed} label={`${entry.day} abierto`} onChange={() => updateHour(index, 'closed', !entry.closed)}>
+                {entry.closed ? 'Cerrado' : 'Abierto'}
+              </Switch>
               {!entry.closed && (
-                <div className="flex items-center gap-2 text-sm">
-                  <input
-                    type="time"
-                    aria-label={`Apertura ${entry.day}`}
-                    value={entry.open}
-                    onChange={(event) => updateHour(index, 'open', event.target.value)}
-                    className="rounded-lg border border-cafe-900/20 px-2.5 py-1.5 text-xs"
-                  />
-                  <span className="text-cafe-900/50">a</span>
-                  <input
-                    type="time"
-                    aria-label={`Cierre ${entry.day}`}
-                    value={entry.close}
-                    onChange={(event) => updateHour(index, 'close', event.target.value)}
-                    className="rounded-lg border border-cafe-900/20 px-2.5 py-1.5 text-xs"
-                  />
-                </div>
+                <span className="flex flex-wrap items-center gap-2 text-sm">
+                  <input type="time" required aria-label={`Apertura ${entry.day}`} value={entry.open} onChange={(event) => updateHour(index, 'open', event.target.value)} className={TIME} />
+                  a
+                  <input type="time" required aria-label={`Cierre ${entry.day}`} value={entry.close} onChange={(event) => updateHour(index, 'close', event.target.value)} className={TIME} />
+                </span>
               )}
-            </div>
+            </li>
           ))}
-        </div>
-      </section>
+        </ul>
+        <button type="button" onClick={copyFirstDay} className="mt-3 min-h-[44px] rounded-full border border-cafe-900/20 px-5 text-sm font-medium hover:bg-cafe-50">
+          Usar el horario del lunes todos los días
+        </button>
+      </Section>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-h-[1.5rem]">
-          {status.message && (
-            <p
-              role={status.type === 'error' ? 'alert' : 'status'}
-              className={`text-sm font-medium ${
-                status.type === 'error' ? 'text-red-700' : 'text-emerald-800'
-              }`}
-            >
-              {status.message}
-            </p>
-          )}
-        </div>
+      <div className="sticky bottom-0 z-20 -mx-5 flex flex-wrap items-center justify-between gap-3 border-t border-cafe-900/10 bg-white px-5 py-3 sm:mx-0 sm:rounded-2xl sm:border sm:shadow-lg">
+        <p
+          role={status.type === 'error' ? 'alert' : 'status'}
+          className={`text-sm font-medium ${status.type === 'error' ? 'text-red-700' : saved ? 'text-emerald-800' : 'text-cafe-900/75'}`}
+        >
+          {status.type === 'error' || saved ? status.message : dirty ? 'Sin guardar' : 'Todo guardado'}
+        </p>
         <button
           type="submit"
-          disabled={saving}
-          className="rounded-full bg-cafe-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60"
+          disabled={saving || !dirty}
+          className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-50"
         >
           {saving ? 'Guardando...' : 'Guardar perfil'}
         </button>

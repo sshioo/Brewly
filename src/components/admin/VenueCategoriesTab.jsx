@@ -1,18 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { getIdentidad } from '../../data/identidades'
+import { getReadableColors, normalizeTheme } from '../../lib/format'
 import {
   createCategory,
   deleteCategory,
   swapSortOrders,
   updateCategory,
 } from '../../services/venueRepository'
+import FoodArt from '../store/FoodArt'
+import RowActions from './RowActions'
+import Switch from './Switch'
+
+const FIELD = 'mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-base focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20'
 
 export default function VenueCategoriesTab({ venue, onSaved }) {
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [editingId, setEditingId] = useState(null)
-  const [editDraft, setEditDraft] = useState({ name: '', description: '' })
+  const [draft, setDraft] = useState(null)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState({ type: '', message: '' })
+
+  const dialogRef = useRef(null)
+  const theme = normalizeTheme(venue.theme)
+  const { font, fontUrl } = getIdentidad(theme.rubro)
+  const isEditing = Boolean(draft)
+
+  useEffect(() => {
+    if (isEditing) dialogRef.current?.showModal()
+  }, [isEditing])
 
   const categories = venue.categories ?? []
   const productCountByCategory = (venue.products ?? []).reduce((map, product) => {
@@ -20,41 +33,32 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
     return map
   }, new Map())
 
-  async function handleCreate(event) {
+  function openDraft(category) {
+    setDraft({ id: category?.id ?? null, name: category?.name ?? '', description: category?.description ?? '' })
+    setStatus({ type: '', message: '' })
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault()
-    if (!name.trim()) return
-    setBusy(true)
-    setStatus({ type: '', message: '' })
-    try {
-      const nextOrder = categories.reduce((max, item) => Math.max(max, item.sortOrder), 0) + 1
-      await createCategory(venue.id, { name, description, sortOrder: nextOrder, isActive: true })
-      setName('')
-      setDescription('')
-      setStatus({ type: 'success', message: 'Categoría creada.' })
-      await onSaved()
-    } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo crear la categoría.' })
-    } finally {
-      setBusy(false)
+    if (!draft.name.trim()) {
+      setStatus({ type: 'error', message: 'Escribe el nombre de la categoría.' })
+      return
     }
-  }
-
-  function startEdit(category) {
-    setEditingId(category.id)
-    setEditDraft({ name: category.name, description: category.description ?? '' })
-  }
-
-  async function saveEdit(categoryId) {
-    if (!editDraft.name.trim()) return
     setBusy(true)
     setStatus({ type: '', message: '' })
     try {
-      await updateCategory(categoryId, editDraft)
-      setEditingId(null)
-      setStatus({ type: 'success', message: 'Categoría actualizada.' })
+      const { id, name, description } = draft
+      if (id) {
+        await updateCategory(id, { name, description })
+      } else {
+        const nextOrder = categories.reduce((max, item) => Math.max(max, item.sortOrder), 0) + 1
+        await createCategory(venue.id, { name, description, sortOrder: nextOrder, isActive: true })
+      }
+      dialogRef.current?.close()
+      setStatus({ type: 'success', message: id ? 'Categoría actualizada.' : 'Categoría creada.' })
       await onSaved()
     } catch (err) {
-      setStatus({ type: 'error', message: err?.message || 'No se pudo actualizar la categoría.' })
+      setStatus({ type: 'error', message: err?.message || 'No se pudo guardar la categoría.' })
     } finally {
       setBusy(false)
     }
@@ -94,7 +98,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
     if (count > 0) {
       setStatus({
         type: 'error',
-        message: `Esta categoría tiene ${count} producto(s). Mueve o elimina esos productos primero.`,
+        message: `"${category.name}" tiene ${count} ${count === 1 ? 'producto' : 'productos'}. Muévelos o elimínalos primero, o usa el interruptor para ocultarla.`,
       })
       return
     }
@@ -117,47 +121,19 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleCreate} className="rounded-2xl border border-cafe-900/10 bg-white p-6">
-        <h2 className="text-lg font-semibold text-cafe-900">Nueva categoría</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <div>
-            <label htmlFor="cat-name" className="block text-sm font-medium text-cafe-900">
-              Nombre
-            </label>
-            <input
-              id="cat-name"
-              type="text"
-              required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Ej. Bebidas calientes"
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-            />
-          </div>
-          <div>
-            <label htmlFor="cat-desc" className="block text-sm font-medium text-cafe-900">
-              Descripción (opcional)
-            </label>
-            <input
-              id="cat-desc"
-              type="text"
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Breve subtítulo"
-              className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-full bg-cafe-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60"
-          >
-            Agregar
-          </button>
-        </div>
-      </form>
+      {fontUrl && <link rel="stylesheet" href={fontUrl} precedence="default" />}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-md text-base text-cafe-900/80">Así se ordena tu carta. Las ocultas no las ven tus clientes.</p>
+        <button
+          type="button"
+          onClick={() => openDraft()}
+          className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900"
+        >
+          Nueva categoría
+        </button>
+      </div>
 
-      {status.message && (
+      {status.message && !draft && (
         <p
           role={status.type === 'error' ? 'alert' : 'status'}
           className={`rounded-xl px-4 py-3 text-sm font-medium ${
@@ -168,130 +144,100 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
         </p>
       )}
 
-      <div className="space-y-3">
-        {categories.length === 0 ? (
-          <p className="rounded-2xl border border-cafe-900/10 bg-white p-8 text-center text-sm text-cafe-900/65">
-            Aún no hay categorías. Crea la primera para empezar a cargar tu carta.
-          </p>
-        ) : (
-          categories.map((category, index) => {
+      {draft && (
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="cat-title"
+          onClose={() => setDraft(null)}
+          className="m-0 mt-auto max-h-[94dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white text-cafe-900 backdrop:bg-black/55 sm:m-auto sm:max-w-md sm:rounded-3xl"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4 p-5 sm:p-7">
+            <h2 id="cat-title" className="text-lg font-semibold">{draft.id ? 'Editar categoría' : 'Nueva categoría'}</h2>
+            <label className="block text-sm font-medium">
+              Nombre
+              <input
+                type="text"
+                required
+                value={draft.name}
+                onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
+                placeholder="Ej. Bebidas calientes"
+                className={FIELD}
+              />
+            </label>
+            <label className="block text-sm font-medium">
+              Descripción (opcional)
+              <input
+                type="text"
+                value={draft.description}
+                onChange={(event) => setDraft((prev) => ({ ...prev, description: event.target.value }))}
+                placeholder="Ej. Preparadas al momento"
+                className={FIELD}
+              />
+            </label>
+            {status.type === 'error' && (
+              <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{status.message}</p>
+            )}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button type="submit" disabled={busy} className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60">
+                {busy ? 'Guardando...' : draft.id ? 'Guardar cambios' : 'Crear categoría'}
+              </button>
+              <button type="button" onClick={() => dialogRef.current?.close()} className="min-h-[44px] rounded-full border border-cafe-900/20 px-5 text-sm font-medium hover:bg-cafe-50">
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </dialog>
+      )}
+
+      {categories.length === 0 ? (
+        <p className="rounded-3xl bg-white p-8 text-center text-base text-cafe-900/75">
+          Aún no hay categorías. Crea la primera para empezar tu carta.
+        </p>
+      ) : (
+        <ul className="divide-y divide-cafe-900/10 rounded-3xl bg-white px-4 sm:px-6">
+          {categories.map((category, index) => {
             const productCount = productCountByCategory.get(category.id) ?? 0
-            const isEditing = editingId === category.id
-
+            const sample = venue.products.find((product) => product.categoryId === category.id) ?? category
             return (
-              <article
-                key={category.id}
-                className="rounded-2xl border border-cafe-900/10 bg-white p-5"
-              >
-                {isEditing ? (
-                  <div className="space-y-3">
-                    <input
-                      type="text"
-                      aria-label="Nombre de categoría"
-                      value={editDraft.name}
-                      onChange={(event) => setEditDraft((prev) => ({ ...prev, name: event.target.value }))}
-                      className="w-full rounded-xl border border-cafe-900/20 px-3.5 py-2 text-sm"
-                    />
-                    <input
-                      type="text"
-                      aria-label="Descripción de categoría"
-                      value={editDraft.description}
-                      onChange={(event) => setEditDraft((prev) => ({ ...prev, description: event.target.value }))}
-                      placeholder="Descripción (opcional)"
-                      className="w-full rounded-xl border border-cafe-900/20 px-3.5 py-2 text-sm"
-                    />
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => saveEdit(category.id)}
-                        className="rounded-full bg-cafe-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-cafe-900"
-                      >
-                        Guardar
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditingId(null)}
-                        className="rounded-full border border-cafe-900/20 px-4 py-1.5 text-xs font-medium text-cafe-900/75"
-                      >
-                        Cancelar
-                      </button>
-                    </div>
+              <li key={category.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+                <div className={`flex min-w-0 flex-[1_1_16rem] items-center gap-4 ${category.isActive ? '' : 'opacity-60'}`}>
+                  <span
+                    className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl"
+                    style={{ backgroundColor: `color-mix(in srgb, ${theme.accent} 32%, white)` }}
+                  >
+                    <FoodArt product={sample} rubro={theme.rubro} className="h-14 w-14" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="break-words text-2xl leading-tight" style={{ fontFamily: font, color: getReadableColors(theme.primary).onWhite }}>
+                      {category.name}
+                    </h3>
+                    {category.description && <p className="line-clamp-1 text-sm text-cafe-900/75">{category.description}</p>}
+                    <p className="mt-0.5 text-sm font-medium">
+                      {productCount} {productCount === 1 ? 'producto' : 'productos'}
+                    </p>
                   </div>
-                ) : (
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-semibold text-cafe-900">{category.name}</h3>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                            category.isActive
-                              ? 'bg-emerald-100 text-emerald-900'
-                              : 'bg-cafe-900/10 text-cafe-900/65'
-                          }`}
-                        >
-                          {category.isActive ? 'Visible' : 'Oculta'}
-                        </span>
-                        <span className="text-xs text-cafe-900/50">
-                          {productCount} {productCount === 1 ? 'producto' : 'productos'}
-                        </span>
-                      </div>
-                      {category.description && (
-                        <p className="mt-1 text-sm text-cafe-900/65">{category.description}</p>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        aria-label={`Subir ${category.name}`}
-                        disabled={busy || index === 0}
-                        onClick={() => moveCategory(index, -1)}
-                        className="rounded-lg border border-cafe-900/15 px-2.5 py-1 text-xs disabled:opacity-40"
-                      >
-                        ↑
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Bajar ${category.name}`}
-                        disabled={busy || index === categories.length - 1}
-                        onClick={() => moveCategory(index, 1)}
-                        className="rounded-lg border border-cafe-900/15 px-2.5 py-1 text-xs disabled:opacity-40"
-                      >
-                        ↓
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => toggleActive(category)}
-                        className="rounded-full border border-cafe-900/20 px-3 py-1 text-xs font-medium text-cafe-900 hover:bg-cafe-50"
-                      >
-                        {category.isActive ? 'Ocultar' : 'Mostrar'}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => startEdit(category)}
-                        className="rounded-full border border-cafe-700/30 px-3 py-1 text-xs font-semibold text-cafe-700 hover:bg-cafe-50"
-                      >
-                        Editar
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => handleDelete(category)}
-                        className="rounded-full px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
-                      >
-                        Eliminar
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </article>
+                </div>
+                <Switch
+                  checked={category.isActive}
+                  label={`${category.name} visible`}
+                  disabled={busy}
+                  onChange={() => toggleActive(category)}
+                >
+                  {category.isActive ? 'Visible' : 'Oculta'}
+                </Switch>
+                <RowActions
+                  name={category.name}
+                  busy={busy}
+                  canMove={(direction) => Boolean(categories[index + direction])}
+                  onMove={(direction) => moveCategory(index, direction)}
+                  onEdit={() => openDraft(category)}
+                  onDelete={() => handleDelete(category)}
+                />
+              </li>
             )
-          })
-        )}
-      </div>
+          })}
+        </ul>
+      )}
     </div>
   )
 }

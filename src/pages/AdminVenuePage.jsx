@@ -204,10 +204,10 @@ export default function AdminVenuePage() {
 
       <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8">
         {!venue.isPublished && <VenueReviewNotice venueId={venue.id} />}
-        {activeTab === 'profile' && (
+        {/* Perfil y Diseño siguen montados al cambiar de pestaña para no perder lo que no se guardó. */}
+        <div hidden={activeTab !== 'profile'}>
           <VenueProfileTab key={venue.id} venue={venue} onSaved={loadVenue} />
-        )}
-        {/* Sigue montada al cambiar de pestaña para no perder un diseño sin guardar. */}
+        </div>
         <div hidden={activeTab !== 'design'}>
           <VenueDesignTab key={venue.id} venue={venue} onSaved={loadVenue} />
         </div>

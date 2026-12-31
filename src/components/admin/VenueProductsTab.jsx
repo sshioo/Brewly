@@ -16,6 +16,8 @@ import {
 } from '../../services/venueRepository'
 import FoodArt from '../store/FoodArt'
 import ImageUploadField from './ImageUploadField'
+import RowActions from './RowActions'
+import Switch from './Switch'
 
 let nextFormKey = 1
 
@@ -425,58 +427,22 @@ export default function VenueProductsTab({ venue, onSaved }) {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={product.isAvailable}
-                    aria-label={`${product.name} disponible`}
+                  <Switch
+                    checked={product.isAvailable}
+                    label={`${product.name} disponible`}
                     disabled={busy}
-                    onClick={() => toggleAvailability(product)}
-                    className="flex min-h-[44px] w-32 items-center gap-2.5 text-sm font-medium"
+                    onChange={() => toggleAvailability(product)}
                   >
-                    <span aria-hidden="true" className={`flex h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors ${product.isAvailable ? 'bg-emerald-700' : 'bg-cafe-900/45'}`}>
-                      <span className={`h-5 w-5 rounded-full bg-white transition-transform ${product.isAvailable ? 'translate-x-5' : ''}`} />
-                    </span>
                     {product.isAvailable ? 'Disponible' : 'Agotado'}
-                  </button>
-
-                  <div className="ml-auto flex items-center">
-                    {[
-                      { label: 'Subir', icon: '↑', direction: -1 },
-                      { label: 'Bajar', icon: '↓', direction: 1 },
-                    ].map(({ label, icon, direction }) => (
-                      <button
-                        key={label}
-                        type="button"
-                        aria-label={`${label} ${product.name}`}
-                        disabled={busy || !canMove(index, direction)}
-                        onClick={() => moveProduct(index, direction)}
-                        className="h-11 w-9 rounded-full hover:bg-cafe-50 disabled:opacity-30"
-                      >
-                        {icon}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      aria-label={`Editar ${product.name}`}
-                      disabled={busy}
-                      onClick={() => openEdit(product)}
-                      className="min-h-[44px] rounded-full px-3 text-sm font-semibold text-cafe-700 hover:bg-cafe-50"
-                    >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Eliminar ${product.name}`}
-                      disabled={busy}
-                      onClick={() => handleDelete(product)}
-                      className="grid h-11 w-9 place-items-center rounded-full text-red-700 hover:bg-red-50"
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
-                      </svg>
-                    </button>
-                  </div>
+                  </Switch>
+                  <RowActions
+                    name={product.name}
+                    busy={busy}
+                    canMove={(direction) => canMove(index, direction)}
+                    onMove={(direction) => moveProduct(index, direction)}
+                    onEdit={() => openEdit(product)}
+                    onDelete={() => handleDelete(product)}
+                  />
                 </li>
               ))}
             </ul>
