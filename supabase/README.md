@@ -7,6 +7,7 @@ En un proyecto de Supabase (local con `supabase start` o en la nube):
 1. Ejecuta en orden los archivos SQL de `supabase/migrations/`:
    - `20261228000001_initial_schema.sql`
    - `20261228000002_storage_media.sql`
+   - `20261231000001_create_my_venue.sql`
 2. Opcional para desarrollo, ejecuta `supabase/seed.sql` (crea dos locales ficticios `cafe-sol` publicado y `cafe-luna` borrador, además del borrador heredado `mia-piura` sin publicar).
 
 ## 2. Probar aislamiento RLS con dos locales ficticios
@@ -43,3 +44,39 @@ VITE_SUPABASE_ANON_KEY=tu-anon-o-publishable-key
 ```
 
 Nunca coloques `service_role` en el frontend.
+
+## 4. Registro automático
+
+El dueño registra su cuenta y su negocio en `/admin?modo=registro`. Para que funcione, en Supabase:
+
+1. **Authentication → URL Configuration:** pon la dirección de la web en *Site URL* y añade `<tu-web>/admin` en *Redirect URLs* (y `http://localhost:5173/admin` para desarrollo).
+2. **Authentication → Sign In / Providers → Email:** deja activos el registro y la confirmación de correo.
+3. **Authentication → SMTP:** configura un proveedor de correo propio; el de Supabase es solo para pruebas y tiene un límite muy bajo.
+
+Cada cuenta puede crear un negocio.
+
+### Aprobar un negocio
+
+Ningún negocio registrado se puede publicar hasta que lo apruebes en `/revision`. Para darte acceso, crea tu cuenta y ejecuta una vez en el **SQL Editor**:
+
+```sql
+insert into private.platform_admins (user_id)
+select id from auth.users where email = 'TU-CORREO'
+on conflict do nothing;
+```
+
+Antes de aprobar, compara el RUC con la [consulta de SUNAT](https://e-consultaruc.sunat.gob.pe/) y confirma por WhatsApp que quien se registró es el responsable. Rechazar pide un motivo, que el dueño ve en su panel, y oculta la tienda si ya estaba publicada.
+
+## 5. Alta hecha por el equipo
+
+Si prefieres crearlo tú, no hace falta escribir SQL a mano. Elige una plantilla (se ven en `/plantillas`) y ejecuta:
+
+```bash
+npm run nuevo-negocio -- --plantilla=heladeria --nombre="Heladería La Plaza" --correo=dueno@ejemplo.com
+```
+
+1. Crea antes el usuario del dueño en **Authentication → Users** (o quita `--correo` y asígnalo después).
+2. Pega en el **SQL Editor** el archivo que aparece en `nuevos-negocios/` (esa carpeta no se sube a Git).
+3. Cambia en `/admin/<enlace>` la carta y los precios de muestra. El negocio nace como borrador.
+
+Las plantillas están en `src/data/plantillas.js` y los diseños en `src/components/ProductList.jsx`.

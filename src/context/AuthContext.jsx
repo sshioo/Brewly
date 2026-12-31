@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { isSupabaseConfigured } from '../lib/supabase'
+import { arrivedToSetPassword, isSupabaseConfigured } from '../lib/supabase'
 import {
   getCurrentSession,
   signInWithEmail,
@@ -11,6 +11,7 @@ import { AuthContext } from './useAuth'
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(isSupabaseConfigured)
+  const [needsPassword, setNeedsPassword] = useState(arrivedToSetPassword)
 
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined
@@ -51,8 +52,10 @@ export function AuthProvider({ children }) {
       loading,
       signIn: signInWithEmail,
       signOut: authSignOut,
+      needsPassword: Boolean(session) && needsPassword,
+      finishPassword: () => setNeedsPassword(false),
     }),
-    [session, loading],
+    [session, loading, needsPassword],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

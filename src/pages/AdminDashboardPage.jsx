@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import CreateVenueForm from '../components/admin/CreateVenueForm'
 import { useAuth } from '../context/useAuth'
-import { getAdminVenues } from '../services/venueRepository'
+import { createVenueFromSignUp, getAdminVenues } from '../services/venueRepository'
 import AdminLoginPage from './AdminLoginPage'
 
 export default function AdminDashboardPage() {
-  const { user, loading, isConfigured, signOut } = useAuth()
+  const { user, loading, isConfigured, needsPassword, signOut } = useAuth()
   const userId = user?.id
   const [venues, setVenues] = useState([])
-  const [loadingVenues, setLoadingVenues] = useState(false)
+  const [loadingVenues, setLoadingVenues] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -21,6 +22,12 @@ export default function AdminDashboardPage() {
     setLoadingVenues(true)
     setError('')
     getAdminVenues()
+      .then(async (list) => {
+        if (list.length > 0) return list
+        // Si los datos del registro no sirven, queda el formulario para corregirlos.
+        const created = await createVenueFromSignUp().catch(() => false)
+        return created ? getAdminVenues() : list
+      })
       .then((list) => {
         if (active) setVenues(list)
       })
@@ -44,7 +51,7 @@ export default function AdminDashboardPage() {
     )
   }
 
-  if (!isConfigured || !user) {
+  if (!isConfigured || !user || needsPassword) {
     return <AdminLoginPage />
   }
 
@@ -82,13 +89,7 @@ export default function AdminDashboardPage() {
             <div className="h-40 animate-pulse rounded-2xl bg-cafe-900/10" />
           </div>
         ) : venues.length === 0 ? (
-          <div className="rounded-2xl border border-cafe-900/10 bg-white p-8 text-center">
-            <h2 className="text-lg font-semibold">Aún no tienes negocios asignados</h2>
-            <p className="mt-2 text-sm text-cafe-900/65">
-              Pide al equipo de Brewly que asigne tu usuario a un local en{' '}
-              <code className="rounded bg-cafe-50 px-1 py-0.5">venue_memberships</code>.
-            </p>
-          </div>
+          !error && <CreateVenueForm />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2">
             {venues.map((venue) => (

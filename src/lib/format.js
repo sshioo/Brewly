@@ -6,6 +6,12 @@ export const DEFAULT_THEME = {
   background: '#fbf8f4',
 }
 
+export const LAYOUTS = [
+  { id: 'lista', name: 'Lista', hint: 'Producto, detalle y foto pequeña.' },
+  { id: 'vitrina', name: 'Vitrina', hint: 'Tarjetas grandes; luce mejor con fotos.' },
+  { id: 'carta', name: 'Carta', hint: 'Como un menú impreso, con precios alineados.' },
+]
+
 export const DAYS_OF_WEEK = [
   'Lunes',
   'Martes',
@@ -76,6 +82,8 @@ export function normalizeTheme(theme) {
     primary: sanitizeHexColor(theme?.primary, DEFAULT_THEME.primary),
     accent: sanitizeHexColor(theme?.accent, DEFAULT_THEME.accent),
     background: sanitizeHexColor(theme?.background, DEFAULT_THEME.background),
+    layout: LAYOUTS.some((item) => item.id === theme?.layout) ? theme.layout : 'lista',
+    ...(typeof theme?.rubro === 'string' && { rubro: theme.rubro }),
   }
 }
 
@@ -115,6 +123,17 @@ export function resolveMediaUrl(pathOrUrl) {
   if (!supabase) return ''
   const { data } = supabase.storage.from('venue-media').getPublicUrl(pathOrUrl)
   return data?.publicUrl ?? ''
+}
+
+// La referencia va en la misma dirección; se quita al buscar en el mapa porque lo confundiría.
+export function joinAddress(address, reference) {
+  return reference?.trim() ? `${address.trim()} (Ref.: ${reference.trim()})` : address.trim()
+}
+
+export function getMapsUrl(name, address) {
+  if (!address) return null
+  const place = address.replace(/ \(Ref\.: .*\)$/, '')
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${place}`)}`
 }
 
 export function normalizeInstagramHandle(value) {

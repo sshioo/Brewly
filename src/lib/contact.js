@@ -11,3 +11,7 @@ export function getWhatsappUrl(customMessage = DEFAULT_MESSAGE) {
   if (!isWhatsappConfigured) return null
   return `https://wa.me/${digits}?text=${encodeURIComponent(customMessage)}`
 }
+
+// Responsable que figura en las páginas legales.
+export const legalName = import.meta.env.VITE_LEGAL_NAME?.trim() ?? ''
+export const contactEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim() ?? ''

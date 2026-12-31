@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+# Altas de negocios: llevan datos de clientes
+nuevos-negocios
 .env
 .env.*
 !.env.example

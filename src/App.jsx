@@ -4,7 +4,10 @@ import AdminDashboardPage from './pages/AdminDashboardPage'
 import AdminPreviewPage from './pages/AdminPreviewPage'
 import AdminVenuePage from './pages/AdminVenuePage'
 import LandingPage from './pages/LandingPage'
+import { PrivacyPage, TermsPage } from './pages/LegalPages'
+import ReviewPage from './pages/ReviewPage'
 import StorefrontRoute from './pages/StorefrontRoute'
+import TemplatesPage from './pages/TemplatesPage'
 
 function NotFoundPage() {
   return (
@@ -32,6 +35,11 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/c/:slug" element={<StorefrontRoute />} />
+        <Route path="/plantillas" element={<TemplatesPage />} />
+        <Route path="/plantillas/:id" element={<TemplatesPage />} />
+        <Route path="/privacidad" element={<PrivacyPage />} />
+        <Route path="/terminos" element={<TermsPage />} />
+        <Route path="/revision" element={<ReviewPage />} />
         <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="/admin/:slug" element={<AdminVenuePage />} />
         <Route path="/admin/:slug/preview" element={<AdminPreviewPage />} />

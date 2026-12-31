@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   CURRENCY_OPTIONS,
+  LAYOUTS,
   mergeWithDefaultOpenHours,
   normalizeTheme,
 } from '../../lib/format'
@@ -174,10 +175,29 @@ export default function VenueProfileTab({ venue, onSaved }) {
       </section>
 
       <section className="rounded-2xl border border-cafe-900/10 bg-white p-6">
-        <h2 className="text-lg font-semibold text-cafe-900">Colores de marca</h2>
+        <h2 className="text-lg font-semibold text-cafe-900">Diseño y colores</h2>
         <p className="mt-1 text-sm text-cafe-900/65">
-          Personaliza la apariencia de tu tienda sin cambiar la plantilla.
+          Cambiar el diseño no modifica tus productos. Revísalo en la vista previa después de guardar.
         </p>
+        <fieldset className="mt-4 grid gap-4 sm:grid-cols-3">
+          <legend className="sr-only">Diseño de la carta</legend>
+          {LAYOUTS.map((layout) => (
+            <label key={layout.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-cafe-900/15 p-3 has-[:checked]:border-cafe-700 has-[:checked]:bg-cafe-50">
+              <input
+                type="radio"
+                name="layout"
+                value={layout.id}
+                checked={form.theme.layout === layout.id}
+                onChange={() => updateTheme('layout', layout.id)}
+                className="mt-1 accent-cafe-700"
+              />
+              <span>
+                <span className="block text-sm font-medium text-cafe-900">{layout.name}</span>
+                <span className="block text-xs text-cafe-900/65">{layout.hint}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {[
             { key: 'primary', label: 'Color principal' },

@@ -4,6 +4,7 @@ import QrShareCard from '../components/admin/QrShareCard'
 import VenueCategoriesTab from '../components/admin/VenueCategoriesTab'
 import VenueProductsTab from '../components/admin/VenueProductsTab'
 import VenueProfileTab from '../components/admin/VenueProfileTab'
+import VenueReviewNotice from '../components/admin/VenueReviewNotice'
 import { useAuth } from '../context/useAuth'
 import { getAdminVenueBySlug, setVenuePublished } from '../services/venueRepository'
 import AdminLoginPage from './AdminLoginPage'
@@ -200,6 +201,7 @@ export default function AdminVenuePage() {
       </header>
 
       <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8">
+        {!venue.isPublished && <VenueReviewNotice venueId={venue.id} />}
         {activeTab === 'profile' && (
           <VenueProfileTab key={venue.id} venue={venue} onSaved={loadVenue} />
         )}

@@ -44,8 +44,8 @@ Un panel sencillo, pensado para quien atiende un negocio y no tiene tiempo que p
 
 ## Empezar es simple
 
-1. **Nos cuentas de tu negocio.** Nombre, colores, ubicación y horarios.
-2. **Pasamos tu carta.** Productos, precios y fotos, bien ordenados.
+1. **Creas tu cuenta.** Pones el nombre, la ubicación y el tipo de negocio, y tu página se arma sola. Verificamos cada negocio antes de publicarlo.
+2. **Pones tu carta.** Cambias los productos de muestra por los tuyos, con precios y fotos.
 3. **La revisas y la publicas.** Compartes tu enlace y tu QR.
 
 ![Tu carta merece su propia dirección](docs/imagenes/cierre.png)

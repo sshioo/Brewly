@@ -1,109 +1,147 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import VenueFields from '../components/admin/VenueFields'
 import { useAuth } from '../context/useAuth'
+import { authLinkFailed } from '../lib/supabase'
+import { requestPasswordReset, signUpWithEmail, updatePassword } from '../services/authService'
 
-function getLoginErrorMessage(err) {
+const MODES = {
+  login: { title: 'Administra tu negocio', action: 'Iniciar sesión' },
+  registro: { title: 'Registra tu negocio', action: 'Crear cuenta' },
+  olvido: { title: 'Recupera tu contraseña', action: 'Enviar enlace' },
+  nueva: { title: 'Elige tu contraseña', action: 'Guardar contraseña' },
+}
+
+const INPUT_CLASS =
+  'mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-base text-cafe-900 focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20'
+
+function getErrorMessage(err) {
   if (err?.code === 'invalid_credentials') return 'Correo o contraseña incorrectos.'
   if (err?.code === 'email_not_confirmed') return 'Confirma tu correo antes de ingresar.'
-  if (err?.code === 'over_request_rate_limit') return 'Demasiados intentos. Espera unos minutos.'
-  return 'No pudimos iniciar sesión. Revisa tu conexión e intenta nuevamente.'
+  if (err?.code === 'user_already_exists') return 'Ese correo ya tiene una cuenta. Inicia sesión.'
+  if (err?.code === 'weak_password') return 'Elige una contraseña más larga y difícil de adivinar.'
+  if (err?.code === 'same_password') return 'La contraseña nueva debe ser distinta de la anterior.'
+  if (err?.code === 'signup_disabled') return 'El registro está cerrado por ahora.'
+  if (err?.code === 'over_request_rate_limit' || err?.code === 'over_email_send_rate_limit') {
+    return 'Demasiados intentos. Espera unos minutos.'
+  }
+  return 'No pudimos completar la acción. Revisa tu conexión e intenta nuevamente.'
 }
 
 export default function AdminLoginPage() {
-  const { signIn, isConfigured } = useAuth()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const { signIn, isConfigured, needsPassword, finishPassword } = useAuth()
+  const [params, setParams] = useSearchParams()
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(
+    authLinkFailed ? 'Ese enlace venció o ya se usó. Pide uno nuevo o inicia sesión.' : '',
+  )
+  const [notice, setNotice] = useState('')
+
+  const requested = params.get('modo')
+  const mode = needsPassword ? 'nueva' : ['registro', 'olvido'].includes(requested) ? requested : 'login'
+
+  function changeMode(next) {
+    setError('')
+    setNotice('')
+    setParams(next === 'login' ? {} : { modo: next })
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
+    const { email, password, ...negocio } = Object.fromEntries(new FormData(event.currentTarget))
     setError('')
+    setNotice('')
     setSubmitting(true)
     try {
-      await signIn(email, password)
+      if (mode === 'login') await signIn(email, password)
+      if (mode === 'registro') {
+        const { session } = await signUpWithEmail(email, password, negocio)
+        if (!session) setNotice('Te enviamos un correo. Ábrelo y confirma tu cuenta para continuar.')
+      }
+      if (mode === 'olvido') {
+        await requestPasswordReset(email)
+        setNotice('Si ese correo tiene una cuenta, recibirás un enlace para crear otra contraseña.')
+      }
+      if (mode === 'nueva') {
+        await updatePassword(password)
+        finishPassword()
+      }
     } catch (err) {
-      setError(getLoginErrorMessage(err))
+      setError(getErrorMessage(err))
     } finally {
       setSubmitting(false)
     }
   }
 
+  const linkButton = (next, label) => (
+    <button
+      type="button"
+      onClick={() => changeMode(next)}
+      className="min-h-[44px] text-sm font-medium text-cafe-700 underline underline-offset-4 hover:text-cafe-900"
+    >
+      {label}
+    </button>
+  )
+
   return (
     <main className="grid min-h-screen place-items-center bg-[#fbf8f4] px-5 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-cafe-900/10 bg-white p-8 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cafe-700">Brewly Admin</p>
-        <h1 className="mt-2 text-2xl font-semibold text-cafe-900">Administra tu negocio</h1>
+      <div className={`w-full ${mode === 'registro' ? 'max-w-2xl' : 'max-w-md'} rounded-3xl border border-cafe-900/10 bg-white p-6 shadow-sm sm:p-8`}>
+        <img src="/logo-brewly-completo.png" alt="Brewly, plataforma multigastronómica" width="501" height="339" className="mx-auto h-auto w-52" />
+        <h1 className="mt-7 font-display text-4xl tracking-tight text-cafe-900">{MODES[mode].title}</h1>
 
         {!isConfigured ? (
-          <div className="mt-5 space-y-3 rounded-2xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-950">
-            <p className="font-semibold">Supabase aún no está configurado en este entorno.</p>
-            <p className="leading-relaxed">
-              Copia <code className="rounded bg-amber-100 px-1 py-0.5">.env.example</code> a{' '}
-              <code className="rounded bg-amber-100 px-1 py-0.5">.env.local</code> y define{' '}
-              <code className="rounded bg-amber-100 px-1 py-0.5">VITE_SUPABASE_URL</code> y{' '}
-              <code className="rounded bg-amber-100 px-1 py-0.5">VITE_SUPABASE_ANON_KEY</code>.
-            </p>
-            <p className="text-xs text-amber-900/80">
-              Las migraciones y pruebas de RLS están en <code className="rounded bg-amber-100 px-1 py-0.5">supabase/</code>.
-            </p>
-          </div>
+          <p className="mt-5 rounded-2xl border border-amber-300/70 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+            Supabase aún no está configurado en este entorno. Copia <code>.env.example</code> a <code>.env.local</code> y
+            define <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_ANON_KEY</code>.
+          </p>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <p className="text-sm text-cafe-900/65">
-              Ingresa con la cuenta asignada a tu local.
-            </p>
-
-            <div>
-              <label htmlFor="admin-email" className="block text-sm font-medium text-cafe-900">
-                Correo electrónico
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm text-cafe-900 focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-                placeholder="tu-correo@ejemplo.com"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="admin-password" className="block text-sm font-medium text-cafe-900">
-                Contraseña
-              </label>
-              <input
-                id="admin-password"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm text-cafe-900 focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20"
-                placeholder="••••••••"
-              />
-            </div>
-
-            {error && (
-              <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800">
-                {error}
-              </p>
+          <>
+            {notice ? (
+              <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-900">{notice}</p>
+            ) : (
+              <form key={mode} onSubmit={handleSubmit} className="mt-6 space-y-4">
+                {mode !== 'nueva' && (
+                  <label className="block text-sm font-medium text-cafe-900">
+                    Correo electrónico
+                    <input name="email" type="email" required autoComplete="email" className={INPUT_CLASS} />
+                  </label>
+                )}
+                {mode !== 'olvido' && (
+                  <label className="block text-sm font-medium text-cafe-900">
+                    Contraseña
+                    <input
+                      name="password"
+                      type="password"
+                      required
+                      minLength={mode === 'login' ? undefined : 8}
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      className={INPUT_CLASS}
+                    />
+                    {mode !== 'login' && (
+                      <span className="mt-1 block font-normal text-cafe-900/65">Mínimo 8 caracteres.</span>
+                    )}
+                  </label>
+                )}
+                {mode === 'registro' && <VenueFields />}
+                {error && (
+                  <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800">{error}</p>
+                )}
+                <button type="submit" disabled={submitting} className="cta-primary w-full disabled:opacity-60">
+                  {submitting ? 'Un momento...' : MODES[mode].action}
+                </button>
+              </form>
             )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-full bg-cafe-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60"
-            >
-              {submitting ? 'Ingresando...' : 'Iniciar sesión'}
-            </button>
-          </form>
+            {mode !== 'nueva' && (
+              <div className="mt-4 flex flex-wrap justify-between gap-x-4">
+                {mode === 'login' ? linkButton('registro', 'Crear una cuenta') : linkButton('login', 'Ya tengo cuenta')}
+                {mode === 'login' && linkButton('olvido', 'Olvidé mi contraseña')}
+              </div>
+            )}
+          </>
         )}
 
-        <div className="mt-6 border-t border-cafe-900/10 pt-4 text-center">
-          <Link to="/" className="text-sm font-medium text-cafe-700 hover:text-cafe-900">
+        <div className="mt-6 border-t border-cafe-900/10 pt-3 text-center">
+          <Link to="/" className="inline-flex min-h-[44px] items-center text-sm font-medium text-cafe-700 hover:text-cafe-900">
             Volver al inicio
           </Link>
         </div>

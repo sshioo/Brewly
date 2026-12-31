@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { PLANTILLAS, PLANTILLA_OTRO } from '../src/data/plantillas.js'
+import { isValidRuc } from '../src/lib/ruc.js'
+import { toSlug } from '../src/lib/slug.js'
+import { buildSql } from './nuevo-negocio.mjs'
+
+test('cada plantilla genera un borrador con toda su carta', () => {
+  for (const plantilla of [...PLANTILLAS, PLANTILLA_OTRO]) {
+    const sql = buildSql({ plantilla: plantilla.id, nombre: 'Local de prueba' })
+    assert.match(sql, /::jsonb, false\);/)
+    for (const category of plantilla.categories) {
+      assert.ok(category.products.length > 0)
+      for (const product of category.products) {
+        assert.ok(Number.isInteger(product.priceCents) && product.priceCents > 0)
+        assert.ok(sql.includes(`'${product.name}'`))
+      }
+    }
+  }
+})
+
+test('escapa comillas y rechaza datos inválidos', () => {
+  const sql = buildSql({ plantilla: 'cafeteria', nombre: "D'Lucho'); drop table venues;--", correo: "o'x@a.pe" })
+  assert.ok(sql.includes("'D''Lucho''); drop table venues;--'"))
+  assert.ok(sql.includes("lower('o''x@a.pe')"))
+  assert.throws(() => buildSql({ plantilla: 'cafeteria', nombre: 'A', slug: "x'; --" }))
+  assert.throws(() => buildSql({ plantilla: 'cafeteria', nombre: 'Local', correo: '$$;drop@a.pe' }))
+  assert.throws(() => buildSql({ plantilla: 'nada', nombre: 'Local' }))
+})
+
+test('el enlace sale del nombre', () => {
+  assert.equal(toSlug('  Juguería Ñandú & Más '), 'jugueria-nandu-mas')
+  assert.equal(toSlug('Ñ'), 'negocio-n')
+  assert.equal(toSlug('寿司'), 'negocio')
+})
+
+test('el RUC exige 11 números con su dígito de control', () => {
+  assert.ok(isValidRuc('20131312955')) // SUNAT
+  assert.ok(isValidRuc('20100047218')) // BCP
+  for (const ruc of ['20131312954', '30131312955', '2013131295', '', 'abcdefghijk']) assert.ok(!isValidRuc(ruc))
+})

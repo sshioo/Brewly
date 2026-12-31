@@ -42,19 +42,26 @@ const AFTER = [
 const STEPS = [
   {
     number: '01',
-    title: 'Configuramos el local',
-    description: 'Nombre, identidad, ubicación, contacto y horarios sobre una estructura lista.',
+    title: 'Registras tu negocio',
+    description: 'Pones el nombre, la ubicación y el tipo de negocio. Tu página se arma sola y nosotros verificamos los datos.',
   },
   {
     number: '02',
-    title: 'Cargamos la carta',
-    description: 'Pasamos el menú actual a categorías y productos con sus fotos y precios.',
+    title: 'Pones tu carta',
+    description: 'Cambias los productos de muestra por los tuyos, con tus fotos y precios.',
   },
   {
     number: '03',
     title: 'Revisas y publicas',
     description: 'Ves el resultado en el celular, das el visto bueno y compartes el enlace y el QR.',
   },
+]
+
+const SECTIONS = [
+  ['#rubros', 'Para quién'],
+  ['#plataforma', 'Plataforma'],
+  ['#como-funciona', 'Cómo funciona'],
+  ['#contacto', 'Contacto'],
 ]
 
 function BrandMark() {
@@ -67,31 +74,17 @@ function BrandMark() {
   )
 }
 
-function PrimaryCta({ className = '' }) {
-  if (isWhatsappConfigured) {
-    return (
-      <a
-        href={getWhatsappUrl()}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`cta-primary ${className}`}
-      >
-        Quiero mi tienda
-      </a>
-    )
-  }
+function PrimaryCta({ className = 'cta-primary' }) {
   return (
-    <Link
-      to="/admin"
-      className={`cta-primary ${className}`}
-    >
-      Entrar al panel
+    <Link to="/admin?modo=registro" className={className}>
+      Crear mi página
     </Link>
   )
 }
 
 export default function LandingPage() {
   useScrollReveal()
+  const [menuOpen, setMenuOpen] = useState(false)
   const [business, setBusiness] = useState(BUSINESS_TYPES[0])
 
   useEffect(() => {
@@ -111,20 +104,45 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <Link to="/" className="inline-flex min-h-[44px] items-center gap-1">
             <BrandMark />
-            <span className="font-display text-2xl leading-none tracking-tight">Brewly</span>
+            <span className="font-display text-2xl leading-none tracking-tight max-[379px]:sr-only">Brewly</span>
           </Link>
 
           <nav aria-label="Navegación principal" className="hidden items-center gap-9 text-[13px] text-cafe-900/70 md:flex">
-            <a href="#rubros" className="nav-link inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Para quién</a>
-            <a href="#plataforma" className="nav-link inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Plataforma</a>
-            <a href="#como-funciona" className="nav-link inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Cómo funciona</a>
-            <a href="#contacto" className="nav-link inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Contacto</a>
+            {SECTIONS.map(([href, label]) => (
+              <a key={href} href={href} className="nav-link inline-flex min-h-[44px] items-center transition hover:text-cafe-900">{label}</a>
+            ))}
           </nav>
 
-          <Link to="/admin" className="cta-outline">
-            Panel del local
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link to="/admin" className="hidden min-h-[44px] items-center px-3 text-[13px] font-medium hover:underline md:inline-flex">
+              Entrar
+            </Link>
+            <PrimaryCta className="cta-primary !px-4 sm:!px-6" />
+            <button
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="menu-movil"
+              aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="grid h-11 w-11 place-items-center rounded-full border border-cafe-900/20 md:hidden"
+            >
+              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d={menuOpen ? 'M4 4l12 12M16 4L4 16' : 'M3 6h14M3 10h14M3 14h14'} />
+              </svg>
+            </button>
+          </div>
         </div>
+        <nav
+          id="menu-movil"
+          aria-label="Menú"
+          hidden={!menuOpen}
+          onClick={(event) => event.target.closest('a') && setMenuOpen(false)}
+          className="border-t border-cafe-900/10 px-5 py-2 md:hidden"
+        >
+          {[...SECTIONS, ['/admin', 'Entrar a mi panel']].map(([href, label]) => (
+            <a key={href} href={href} className="flex min-h-[48px] items-center text-base">{label}</a>
+          ))}
+        </nav>
       </header>
 
       <main id="contenido">
@@ -167,9 +185,9 @@ export default function LandingPage() {
 
               <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <PrimaryCta />
-                <a href="#rubros" className="inline-flex min-h-[44px] items-center text-sm font-medium underline decoration-cafe-900/30 underline-offset-4 hover:decoration-cafe-900">
-                  Ver para quién es
-                </a>
+                <Link to={`/plantillas/${business.id}`} className="inline-flex min-h-[44px] items-center text-sm font-medium underline decoration-cafe-900/30 underline-offset-4 hover:decoration-cafe-900">
+                  Ver la tienda completa
+                </Link>
               </div>
             </div>
 
@@ -289,7 +307,7 @@ export default function LandingPage() {
                 </h2>
               </div>
               <p className="max-w-xs text-base leading-relaxed text-cafe-900/70">
-                Nosotros armamos la estructura; tú revisas y decides cuándo publicar.
+                La plantilla pone la estructura; tú decides cuándo publicar.
               </p>
             </div>
 
@@ -345,17 +363,14 @@ export default function LandingPage() {
                 loading="lazy"
                 className="h-auto w-60"
               />
-              <a
-                href={getWhatsappUrl() ?? '/admin'}
-                {...(isWhatsappConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="cta-inverse"
-              >
-                {isWhatsappConfigured ? 'Quiero mi tienda' : 'Entrar al panel'}
-              </a>
+              <PrimaryCta className="cta-inverse" />
+              <Link to="/admin" className="cta-inverse-outline">
+                Entrar al panel
+              </Link>
               {isWhatsappConfigured && (
-                <Link to="/admin" className="cta-inverse-outline">
-                  Panel del local
-                </Link>
+                <a href={getWhatsappUrl()} target="_blank" rel="noopener noreferrer" className="cta-inverse-outline">
+                  Hablar por WhatsApp
+                </a>
               )}
             </div>
           </div>
@@ -373,6 +388,8 @@ export default function LandingPage() {
             <a href="#como-funciona" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Cómo funciona</a>
             <a href="#contacto" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Contacto</a>
             <Link to="/admin" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Panel</Link>
+            <Link to="/privacidad" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Privacidad</Link>
+            <Link to="/terminos" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Términos</Link>
           </nav>
         </div>
       </footer>

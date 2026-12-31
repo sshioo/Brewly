@@ -1,28 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BusinessArt from '../components/landing/BusinessArt'
+import ProductList from '../components/ProductList'
 import {
-  DEFAULT_THEME,
-  formatPriceCents,
+  getMapsUrl,
   getOpenStatus,
   getReadableColors,
   getWhatsappLink,
   normalizeInstagramHandle,
+  normalizeTheme,
   normalizeWebsiteUrl,
-  sanitizeHexColor,
 } from '../lib/format'
 
-export default function StorefrontPage({ venue, isPreview = false, demoBanner = false, backToAdminUrl = null }) {
+export default function StorefrontPage({ venue, isPreview = false, demoBanner = false, backToAdminUrl = null, shareable = true }) {
   const [selectedCategoryId, setSelectedCategoryId] = useState('all')
   const [copied, setCopied] = useState(false)
 
-  const theme = useMemo(
-    () => ({
-      primary: sanitizeHexColor(venue.theme?.primary, DEFAULT_THEME.primary),
-      accent: sanitizeHexColor(venue.theme?.accent, DEFAULT_THEME.accent),
-      background: sanitizeHexColor(venue.theme?.background, DEFAULT_THEME.background),
-    }),
-    [venue.theme],
-  )
+  const theme = useMemo(() => normalizeTheme(venue.theme), [venue.theme])
+  // La carta impresa abre con texto centrado sobre el fondo; las demás, sobre el color del local.
+  const isMenuCard = theme.layout === 'carta'
+  const paperHero = isMenuCard && !venue.heroUrl
 
   const categories = useMemo(() => {
     const list = venue.categories ?? []
@@ -51,18 +48,12 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
   const colors = getReadableColors(theme.primary)
   const openStatus = getOpenStatus(venue.openHours, venue.timezone)
   const whatsappUrl = getWhatsappLink(venue.phone)
-  const mapsUrl = venue.address
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue.name}, ${venue.address}`)}`
-    : null
+  const mapsUrl = getMapsUrl(venue.name, venue.address)
 
-  const hasContactInfo = Boolean(
-    venue.address ||
-      venue.phone ||
-      venue.email ||
-      venue.instagram ||
-      venue.website ||
-      (venue.openHours && venue.openHours.length > 0),
+  const hasContactDetails = Boolean(
+    venue.address || venue.phone || venue.email || venue.instagram || venue.website,
   )
+  const hasContactInfo = hasContactDetails || venue.openHours?.length > 0
 
   const instagramUrl = normalizeInstagramHandle(venue.instagram)
   const websiteUrl = normalizeWebsiteUrl(venue.website)
@@ -167,7 +158,7 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
               <span className="block text-xs text-cafe-900/55">Página en Brewly</span>
             </span>
           </a>
-          <button
+          {shareable && <button
             type="button"
             onClick={shareStoreLink}
             className="min-h-[44px] shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -178,29 +169,36 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
             }}
           >
             {copied ? 'Enlace copiado' : 'Compartir'}
-          </button>
+          </button>}
         </div>
       </header>
 
       <main id="inicio">
         <section
           className="relative isolate overflow-hidden"
-          style={{ backgroundColor: 'var(--venue-primary)', color: venue.heroUrl ? '#ffffff' : 'var(--venue-on-primary)' }}
+          style={
+            paperHero
+              ? { color: 'var(--venue-ink)' }
+              : { backgroundColor: 'var(--venue-primary)', color: venue.heroUrl ? '#ffffff' : 'var(--venue-on-primary)' }
+          }
         >
           {venue.heroUrl ? (
             <>
               <img src={venue.heroUrl} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
               <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/50 to-black/20" />
             </>
-          ) : (
+          ) : !isMenuCard && (
             <div
               aria-hidden="true"
               className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full opacity-30 sm:h-[30rem] sm:w-[30rem]"
               style={{ backgroundColor: 'var(--venue-accent)' }}
             />
           )}
-          <div className={`mx-auto flex max-w-6xl items-end px-5 pb-10 pt-14 sm:px-8 sm:pb-14 ${venue.heroUrl ? 'min-h-[380px] sm:min-h-[460px]' : 'sm:pt-20'}`}>
+          <div className={`mx-auto flex max-w-6xl items-end px-5 pb-10 pt-14 sm:px-8 sm:pb-14 ${venue.heroUrl ? 'min-h-[380px] sm:min-h-[460px]' : 'sm:pt-20'} ${isMenuCard ? 'justify-center text-center' : 'justify-between gap-10'}`}>
             <div className="max-w-2xl">
+              {paperHero && theme.rubro && (
+                <BusinessArt type={theme.rubro} primary={theme.primary} accent={theme.accent} className="mx-auto mb-6 h-24 w-24" />
+              )}
               {openStatus && (
                 <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-cafe-900">
                   <span aria-hidden="true" className={`h-2 w-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-600' : 'bg-cafe-900/40'}`} />
@@ -211,7 +209,7 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
               {venue.description && (
                 <p className="mt-4 max-w-xl text-base leading-7 sm:text-lg">{venue.description}</p>
               )}
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className={`mt-7 flex flex-wrap gap-3 ${isMenuCard ? 'justify-center' : ''}`}>
                 {whatsappUrl && (
                   <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center rounded-full bg-white px-5 text-sm font-semibold text-cafe-900 transition hover:bg-cafe-50">
                     Escribir por WhatsApp
@@ -229,6 +227,11 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
                 )}
               </div>
             </div>
+            {!isMenuCard && !venue.heroUrl && theme.rubro && (
+              <div className="hidden h-64 w-64 shrink-0 place-items-center rounded-full bg-white md:grid">
+                <BusinessArt type={theme.rubro} primary={theme.primary} accent={theme.accent} className="h-40 w-40" />
+              </div>
+            )}
           </div>
         </section>
 
@@ -272,44 +275,12 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
           )}
 
           {menuGroups.map(({ category, products: groupProducts }) => (
-            <section key={category.id} aria-labelledby={`cat-${category.id}`} className="mt-8">
-              <h3 id={`cat-${category.id}`} className="text-xl font-semibold" style={{ color: 'var(--venue-ink)' }}>
+            <section key={category.id} aria-labelledby={`cat-${category.id}`} className={isMenuCard ? 'mt-10' : 'mt-8'}>
+              <h3 id={`cat-${category.id}`} className={isMenuCard ? 'font-display text-3xl' : 'text-xl font-semibold'} style={{ color: 'var(--venue-ink)' }}>
                 {category.name}
               </h3>
               {category.description && <p className="mt-1 text-sm text-cafe-900/70">{category.description}</p>}
-              <ul className="mt-4 grid gap-3 md:grid-cols-2 md:gap-4">
-                {groupProducts.map((product) => (
-                  <li
-                    key={product.id}
-                    className={`flex gap-4 rounded-2xl border border-cafe-900/10 bg-white p-4 ${
-                      isPreview && !product.isAvailable ? 'opacity-65' : ''
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <h4 className="font-semibold">{product.name}</h4>
-                      {product.description && (
-                        <p className="mt-1 text-sm leading-relaxed text-cafe-900/70">{product.description}</p>
-                      )}
-                      <p className="mt-2 font-semibold tabular-nums" style={{ color: 'var(--venue-ink)' }}>
-                        {formatPriceCents(product.priceCents, venue.locale, venue.currency)}
-                      </p>
-                      {isPreview && !product.isAvailable && (
-                        <span className="mt-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
-                          No disponible
-                        </span>
-                      )}
-                    </div>
-                    {product.imageUrl && (
-                      <img
-                        src={product.imageUrl}
-                        alt={product.imageAlt || product.name}
-                        loading="lazy"
-                        className="h-28 w-28 shrink-0 rounded-xl object-cover sm:h-32 sm:w-32"
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <ProductList layout={theme.layout} products={groupProducts} venue={venue} isPreview={isPreview} />
             </section>
           ))}
           {menuGroups.length === 0 && (
@@ -338,7 +309,7 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
                 </div>
               )}
 
-              <div>
+              {hasContactDetails && <div>
                 <h2 className="text-2xl font-semibold tracking-tight">Ubicación y contacto</h2>
                 <ul className="mt-4 space-y-3 rounded-2xl border border-cafe-900/10 bg-white p-5 text-sm text-cafe-900/80">
                   {venue.address && (
@@ -400,7 +371,7 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
                     </li>
                   )}
                 </ul>
-              </div>
+              </div>}
             </div>
           </section>
         )}

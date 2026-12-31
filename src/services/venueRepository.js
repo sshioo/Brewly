@@ -1,11 +1,14 @@
+import { getPlantilla } from '../data/plantillas'
 import { venues as demoVenues } from '../data/venues'
 import {
   DEFAULT_THEME,
   isExternalUrl,
+  joinAddress,
   normalizeOpenHours,
   normalizeTheme,
   resolveMediaUrl,
 } from '../lib/format'
+import { toSlug } from '../lib/slug'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { apiRequest, isApiConfigured } from './apiClient'
 
@@ -360,6 +363,69 @@ export async function getAdminVenueBySlug(slug) {
     productsRes.data ?? [],
     membership.role,
   )
+}
+
+// La API Rust no crea locales: el alta pasa siempre por la función de la base de datos.
+export async function createMyVenue({ plantilla, name, address, reference, phone, owner, ruc, rubro }) {
+  const base = getPlantilla(plantilla)
+  if (!base) throw new Error('Elige el tipo de negocio.')
+  const { data, error } = await ensureClient().rpc('create_my_venue', {
+    p_name: name,
+    p_slug: toSlug(name),
+    // El rubro escrito a mano queda como descripción inicial; así también se ve al verificar el negocio.
+    p_description: plantilla === 'otro' ? rubro : base.description,
+    p_address: joinAddress(address, reference),
+    p_phone: phone,
+    p_open_hours: base.openHours,
+    p_theme: base.theme,
+    p_categories: base.categories,
+    p_owner_name: owner,
+    p_ruc: ruc,
+  })
+  if (error) throw error
+  return data
+}
+
+// Los datos del registro esperan en la cuenta hasta que se confirma el correo, aunque sea en otro dispositivo.
+export async function createVenueFromSignUp() {
+  const { auth } = ensureClient()
+  const { data, error } = await auth.getUser()
+  if (error) throw error
+  const pending = data.user?.user_metadata?.negocio
+  if (!pending) return false
+  try {
+    await createMyVenue(pending)
+  } catch (err) {
+    if (err?.hint !== 'already_owner') throw err
+  }
+  await auth.updateUser({ data: { negocio: null } })
+  return true
+}
+
+// Devuelve null si el local está aprobado o lo creó el equipo.
+export async function getPendingReview(venueId) {
+  const { data, error } = await ensureClient()
+    .from('venue_verifications')
+    .select('approved_at, rejection_reason')
+    .eq('venue_id', venueId)
+    .maybeSingle()
+  if (error) throw error
+  return data && !data.approved_at ? { reason: data.rejection_reason } : null
+}
+
+export async function listVenueReviews() {
+  const { data, error } = await ensureClient().rpc('list_venue_reviews')
+  if (error) throw error
+  return data
+}
+
+export async function reviewVenue(venueId, approve, reason = null) {
+  const { error } = await ensureClient().rpc('review_venue', {
+    p_venue_id: venueId,
+    p_approve: approve,
+    p_reason: reason,
+  })
+  if (error) throw error
 }
 
 export async function updateVenueProfile(venueId, payload) {

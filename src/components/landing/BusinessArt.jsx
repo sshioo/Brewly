@@ -35,6 +35,14 @@ const DRAWINGS = {
       <rect x="8" y="88" width="104" height="10" rx="5" fill={b} />
     </>
   ),
+  otro: (a, b) => (
+    <>
+      <path d="M22 56h76v50H22z" fill={a} />
+      <path d="M34 68h22v38H34zM66 68h22v20H66z" fill="#fff" />
+      <path d="M24 16h72l14 34H10z" fill={b} />
+      <path d="M10 50a12.5 12.5 0 0 0 25 0 12.5 12.5 0 0 0 25 0 12.5 12.5 0 0 0 25 0 12.5 12.5 0 0 0 25 0z" fill={a} />
+    </>
+  ),
   panaderia: (a, b) => (
     <>
       <path d="M14 62c0-24 20-34 46-34s46 10 46 34c0 8-5 12-10 13v23a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8V75c-5-1-10-5-10-13z" fill={a} />
@@ -46,7 +54,7 @@ const DRAWINGS = {
 export default function BusinessArt({ type, primary, accent, className = '' }) {
   return (
     <svg viewBox="0 0 120 120" aria-hidden="true" className={className}>
-      {DRAWINGS[type]?.(primary, accent)}
+      {Object.hasOwn(DRAWINGS, type) && DRAWINGS[type](primary, accent)}
     </svg>
   )
 }

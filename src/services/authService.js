@@ -37,3 +37,26 @@ export async function signOut() {
   const { error } = await client.auth.signOut()
   if (error) throw error
 }
+
+// Supabase solo acepta esta dirección si está en Authentication > URL Configuration.
+const adminUrl = () => `${window.location.origin}/admin`
+
+export async function signUpWithEmail(email, password, negocio) {
+  const { data, error } = await ensureClient().auth.signUp({
+    email: email.trim(),
+    password,
+    options: { emailRedirectTo: adminUrl(), data: { negocio } },
+  })
+  if (error) throw error
+  return data
+}
+
+export async function requestPasswordReset(email) {
+  const { error } = await ensureClient().auth.resetPasswordForEmail(email.trim(), { redirectTo: adminUrl() })
+  if (error) throw error
+}
+
+export async function updatePassword(password) {
+  const { error } = await ensureClient().auth.updateUser({ password })
+  if (error) throw error
+}
