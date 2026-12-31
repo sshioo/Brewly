@@ -279,7 +279,7 @@ export async function getAdminVenues() {
   const { data: memberships, error: membershipError } = await client
     .from('venue_memberships')
     .select(
-      'role, venue:venues(id, slug, name, description, logo_path, hero_path, address, currency, locale, is_published, updated_at)',
+      'role, venue:venues(id, slug, name, description, logo_path, hero_path, address, currency, locale, theme, is_published, updated_at)',
     )
     .eq('user_id', userId)
 

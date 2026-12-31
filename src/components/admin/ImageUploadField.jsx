@@ -12,6 +12,7 @@ export default function ImageUploadField({
   onChange,
   onUploadingChange,
   previewClassName = 'h-32 w-full object-cover',
+  placeholder = 'Sin imagen cargada',
 }) {
   const inputId = useId()
   const [uploading, setUploading] = useState(false)
@@ -51,8 +52,8 @@ export default function ImageUploadField({
           <img src={previewUrl} alt={label} className={previewClassName} />
         </div>
       ) : (
-        <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-cafe-900/25 bg-cafe-50/50 text-xs text-cafe-900/55">
-          Sin imagen cargada
+        <div className="flex min-h-24 items-center justify-center gap-4 p-3 rounded-xl border border-dashed border-cafe-900/25 bg-cafe-50/50 text-xs text-cafe-900/55">
+          {placeholder}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">

@@ -1,7 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { getIdentidad } from '../../data/identidades'
 import {
   formatCentsToInput,
   formatPriceCents,
+  getReadableColors,
+  normalizeTheme,
   parsePriceToCents,
 } from '../../lib/format'
 import {
@@ -11,6 +14,7 @@ import {
   swapSortOrders,
   updateProduct,
 } from '../../services/venueRepository'
+import FoodArt from '../store/FoodArt'
 import ImageUploadField from './ImageUploadField'
 
 let nextFormKey = 1
@@ -36,6 +40,16 @@ export default function VenueProductsTab({ venue, onSaved }) {
   const [draft, setDraft] = useState(null)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState({ type: '', message: '' })
+  const dialogRef = useRef(null)
+  const theme = normalizeTheme(venue.theme)
+  const { font, fontUrl } = getIdentidad(theme.rubro)
+  const artStyle = { backgroundColor: `color-mix(in srgb, ${theme.accent} 32%, white)` }
+  const soldOutCount = products.filter((item) => !item.isAvailable).length
+  const isEditing = Boolean(draft)
+
+  useEffect(() => {
+    if (isEditing) dialogRef.current?.showModal()
+  }, [isEditing])
 
   const visibleProducts = useMemo(() => {
     if (filterCategoryId === 'all') return products
@@ -109,7 +123,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
         setStatus({ type: 'success', message: 'Producto agregado.' })
       }
 
-      setDraft(null)
+      dialogRef.current?.close()
       await onSaved()
     } catch (err) {
       setStatus({ type: 'error', message: err?.message || 'No se pudo guardar el producto.' })
@@ -157,7 +171,6 @@ export default function VenueProductsTab({ venue, onSaved }) {
     try {
       await deleteProduct(product.id)
       setStatus({ type: 'success', message: `Eliminado: ${product.name}` })
-      if (draft?.id === product.id) setDraft(null)
       await onSaved()
     } catch (err) {
       setStatus({ type: 'error', message: err?.message || 'No se pudo eliminar el producto.' })
@@ -179,44 +192,39 @@ export default function VenueProductsTab({ venue, onSaved }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2 overflow-x-auto pb-1">
+      {fontUrl && <link rel="stylesheet" href={fontUrl} precedence="default" />}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-base text-cafe-900/80">
+          {products.length} {products.length === 1 ? 'producto' : 'productos'}
+          {soldOutCount > 0 && <strong className="font-semibold text-amber-800"> · {soldOutCount} {soldOutCount === 1 ? 'agotado' : 'agotados'}</strong>}
+        </p>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900"
+        >
+          Nuevo producto
+        </button>
+      </div>
+      <div role="group" aria-label="Filtrar productos por categoría" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
+        {[{ id: 'all', name: 'Todas' }, ...categories].map((category) => (
           <button
+            key={category.id}
             type="button"
-            onClick={() => setFilterCategoryId('all')}
-            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
-              filterCategoryId === 'all'
+            aria-pressed={filterCategoryId === category.id}
+            onClick={() => setFilterCategoryId(category.id)}
+            className={`min-h-[44px] shrink-0 rounded-full border px-4 text-sm font-medium transition ${
+              filterCategoryId === category.id
                 ? 'border-cafe-700 bg-cafe-700 text-white'
                 : 'border-cafe-900/15 bg-white text-cafe-900/75 hover:bg-cafe-50'
             }`}
           >
-            Todas ({products.length})
+            {category.name}
           </button>
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              onClick={() => setFilterCategoryId(category.id)}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
-                filterCategoryId === category.id
-                  ? 'border-cafe-700 bg-cafe-700 text-white'
-                  : 'border-cafe-900/15 bg-white text-cafe-900/75 hover:bg-cafe-50'
-              }`}
-            >
-              {category.name}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="rounded-full bg-cafe-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-cafe-900"
-        >
-          + Nuevo producto
-        </button>
+        ))}
       </div>
 
-      {status.message && (
+      {status.message && !draft && (
         <p
           role={status.type === 'error' ? 'alert' : 'status'}
           className={`rounded-xl px-4 py-3 text-sm font-medium ${
@@ -228,15 +236,21 @@ export default function VenueProductsTab({ venue, onSaved }) {
       )}
 
       {draft && (
-        <form onSubmit={handleSubmit} className="rounded-2xl border border-cafe-700/30 bg-white p-6 shadow-sm">
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="prod-title"
+          onClose={(event) => event.target === event.currentTarget && setDraft(null)}
+          className="m-0 mt-auto max-h-[94dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white text-cafe-900 backdrop:bg-black/55 sm:m-auto sm:max-w-xl sm:rounded-3xl"
+        >
+        <form onSubmit={handleSubmit} className="p-5 sm:p-7">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-cafe-900">
+            <h2 id="prod-title" className="text-lg font-semibold text-cafe-900">
               {draft.id ? 'Editar producto' : 'Nuevo producto'}
             </h2>
             <button
               type="button"
-              onClick={() => setDraft(null)}
-              className="text-xs font-medium text-cafe-900/60 hover:text-cafe-900"
+              onClick={() => dialogRef.current?.close()}
+              className="min-h-[44px] px-2 text-sm font-medium text-cafe-900/75 hover:text-cafe-900"
             >
               Cerrar
             </button>
@@ -328,6 +342,14 @@ export default function VenueProductsTab({ venue, onSaved }) {
                 onChange={(path) => patchDraft(draft.formKey, { imagePath: path })}
                 onUploadingChange={(uploading) => patchDraft(draft.formKey, { uploading })}
                 previewClassName="h-44 w-full object-cover"
+                placeholder={
+                  <>
+                    <span className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl" style={artStyle}>
+                      <FoodArt product={draft} rubro={theme.rubro} className="h-14 w-14" />
+                    </span>
+                    <span className="max-w-[14rem] text-sm text-cafe-900/75">Mientras no tenga foto, mostraremos este dibujo.</span>
+                  </>
+                }
               />
             </div>
 
@@ -346,7 +368,12 @@ export default function VenueProductsTab({ venue, onSaved }) {
             </div>
           </div>
 
-          <div className="mt-5 flex gap-2">
+          {status.type === 'error' && (
+            <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+              {status.message}
+            </p>
+          )}
+          <div className="mt-5 flex flex-wrap gap-2">
             <button
               type="submit"
               disabled={busy || draft.uploading}
@@ -356,106 +383,106 @@ export default function VenueProductsTab({ venue, onSaved }) {
             </button>
             <button
               type="button"
-              onClick={() => setDraft(null)}
+              onClick={() => dialogRef.current?.close()}
               className="rounded-full border border-cafe-900/20 px-5 py-2 text-sm font-medium text-cafe-900/75"
             >
               Cancelar
             </button>
           </div>
         </form>
+        </dialog>
       )}
 
-      <div className="space-y-3">
-        {visibleProducts.length === 0 ? (
-          <p className="rounded-2xl border border-cafe-900/10 bg-white p-8 text-center text-sm text-cafe-900/65">
-            No hay productos en esta vista todavía.
-          </p>
-        ) : (
-          visibleProducts.map((product, index) => (
-            <article
-              key={product.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-cafe-900/10 bg-white p-4"
-            >
-              <div className="flex items-center gap-4">
-                {product.imageUrl ? (
-                  <img
-                    src={product.imageUrl}
-                    alt={product.imageAlt || product.name}
-                    className="h-16 w-16 rounded-xl object-cover"
-                  />
-                ) : (
-                  <div className="grid h-16 w-16 place-items-center rounded-xl bg-cafe-50 text-xs font-medium text-cafe-700">
-                    Sin foto
+      {visibleProducts.length === 0 && (
+        <p className="rounded-3xl bg-white p-8 text-center text-base text-cafe-900/75">
+          No hay productos en esta vista todavía.
+        </p>
+      )}
+      {categories.map((category) => {
+        const rows = visibleProducts.map((product, index) => ({ product, index })).filter(({ product }) => product.categoryId === category.id)
+        if (rows.length === 0) return null
+        return (
+          <section key={category.id} aria-labelledby={`prod-cat-${category.id}`}>
+            <h2 id={`prod-cat-${category.id}`} className="text-3xl leading-tight" style={{ fontFamily: font, color: getReadableColors(theme.primary).onWhite }}>
+              {category.name}
+              {!category.isActive && <span className="ml-2 font-sans text-sm text-cafe-900/70">(oculta)</span>}
+            </h2>
+            <ul className="mt-3 divide-y divide-cafe-900/10 rounded-3xl bg-white px-4 sm:px-6">
+              {rows.map(({ product, index }) => (
+                <li key={product.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+                  <div className={`flex min-w-0 flex-[1_1_16rem] items-center gap-4 ${product.isAvailable ? '' : 'opacity-60'}`}>
+                    {product.imageUrl ? (
+                      <img src={product.imageUrl} alt={product.imageAlt || product.name} className="h-20 w-20 shrink-0 rounded-2xl object-cover" />
+                    ) : (
+                      <span className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl" style={artStyle}>
+                        <FoodArt product={product} rubro={theme.rubro} className="h-14 w-14" />
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="break-words text-lg font-semibold leading-snug">{product.name}</h3>
+                      {product.description && <p className="line-clamp-1 text-sm text-cafe-900/70">{product.description}</p>}
+                      <p className="mt-0.5 font-semibold tabular-nums">{formatPriceCents(product.priceCents, venue.locale, venue.currency)}</p>
+                    </div>
                   </div>
-                )}
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold text-cafe-900">{product.name}</h3>
-                    <span className="text-sm font-semibold text-cafe-700">
-                      {formatPriceCents(product.priceCents, venue.locale, venue.currency)}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                        product.isAvailable
-                          ? 'bg-emerald-100 text-emerald-900'
-                          : 'bg-amber-100 text-amber-900'
-                      }`}
-                    >
-                      {product.isAvailable ? 'Disponible' : 'Agotado'}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-cafe-900/55">{product.categoryName}</p>
-                </div>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  aria-label={`Subir ${product.name}`}
-                  disabled={busy || !canMove(index, -1)}
-                  onClick={() => moveProduct(index, -1)}
-                  className="rounded-lg border border-cafe-900/15 px-2.5 py-1 text-xs disabled:opacity-40"
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Bajar ${product.name}`}
-                  disabled={busy || !canMove(index, 1)}
-                  onClick={() => moveProduct(index, 1)}
-                  className="rounded-lg border border-cafe-900/15 px-2.5 py-1 text-xs disabled:opacity-40"
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => toggleAvailability(product)}
-                  className="rounded-full border border-cafe-900/20 px-3 py-1 text-xs font-medium text-cafe-900 hover:bg-cafe-50"
-                >
-                  {product.isAvailable ? 'Marcar agotado' : 'Marcar disponible'}
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => openEdit(product)}
-                  className="rounded-full border border-cafe-700/30 px-3 py-1 text-xs font-semibold text-cafe-700 hover:bg-cafe-50"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => handleDelete(product)}
-                  className="rounded-full px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
-                >
-                  Eliminar
-                </button>
-              </div>
-            </article>
-          ))
-        )}
-      </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={product.isAvailable}
+                    aria-label={`${product.name} disponible`}
+                    disabled={busy}
+                    onClick={() => toggleAvailability(product)}
+                    className="flex min-h-[44px] w-32 items-center gap-2.5 text-sm font-medium"
+                  >
+                    <span aria-hidden="true" className={`flex h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors ${product.isAvailable ? 'bg-emerald-700' : 'bg-cafe-900/45'}`}>
+                      <span className={`h-5 w-5 rounded-full bg-white transition-transform ${product.isAvailable ? 'translate-x-5' : ''}`} />
+                    </span>
+                    {product.isAvailable ? 'Disponible' : 'Agotado'}
+                  </button>
+
+                  <div className="ml-auto flex items-center">
+                    {[
+                      { label: 'Subir', icon: '↑', direction: -1 },
+                      { label: 'Bajar', icon: '↓', direction: 1 },
+                    ].map(({ label, icon, direction }) => (
+                      <button
+                        key={label}
+                        type="button"
+                        aria-label={`${label} ${product.name}`}
+                        disabled={busy || !canMove(index, direction)}
+                        onClick={() => moveProduct(index, direction)}
+                        className="h-11 w-9 rounded-full hover:bg-cafe-50 disabled:opacity-30"
+                      >
+                        {icon}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      aria-label={`Editar ${product.name}`}
+                      disabled={busy}
+                      onClick={() => openEdit(product)}
+                      className="min-h-[44px] rounded-full px-3 text-sm font-semibold text-cafe-700 hover:bg-cafe-50"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Eliminar ${product.name}`}
+                      disabled={busy}
+                      onClick={() => handleDelete(product)}
+                      className="grid h-11 w-9 place-items-center rounded-full text-red-700 hover:bg-red-50"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+                      </svg>
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
     </div>
   )
 }

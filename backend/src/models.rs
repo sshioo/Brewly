@@ -37,6 +37,7 @@ pub struct AdminVenueSummary {
     pub address: Option<String>,
     pub currency: String,
     pub locale: String,
+    pub theme: Value,
     pub is_published: bool,
     pub role: String,
 }

@@ -26,7 +26,7 @@ pub async fn list_my_venues(
     let venues = sqlx::query_as::<_, AdminVenueSummary>(
         r#"
         select v.id, v.slug, v.name, v.description, v.logo_path, v.hero_path,
-               v.address, v.currency, v.locale, v.is_published, m.role
+               v.address, v.currency, v.locale, v.theme, v.is_published, m.role
         from public.venue_memberships m
         join public.venues v on v.id = m.venue_id
         where m.user_id = $1
