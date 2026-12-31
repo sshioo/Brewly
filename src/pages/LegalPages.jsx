@@ -30,7 +30,7 @@ const PRIVACY = [
     'Mientras tengas tu cuenta. Si pides eliminarla, borraremos tus datos, salvo los que la ley nos obligue a conservar.',
   ]],
   ['Almacenamiento en tu navegador', [
-    'Guardamos tu sesión en tu navegador para que no tengas que ingresar cada vez. No usamos cookies de publicidad ni de seguimiento.',
+    'Guardamos tu sesión en tu navegador para que no tengas que ingresar cada vez. También guardamos la última carta que viste en cada tienda, para mostrártela si falla la conexión, y tu pedido mientras lo armas. No usamos cookies de publicidad ni de seguimiento.',
   ]],
   ['Tus derechos', [
     'Puedes pedir acceso a tus datos, corregirlos, eliminarlos u oponerte a su uso escribiéndonos. Responderemos en los plazos que fija la ley.',

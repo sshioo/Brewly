@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import LogoLoader from '../components/LogoLoader'
 import { useAuth } from '../context/useAuth'
+import { getErrorText } from '../lib/errores'
 import { getAdminVenueBySlug } from '../services/venueRepository'
 import AdminLoginPage from './AdminLoginPage'
 import StorefrontPage from './StorefrontPage'
@@ -23,8 +24,8 @@ export default function AdminPreviewPage() {
         if (!active) return
         setState(venue ? { status: 'ok', venue } : { status: 'not_found', venue: null })
       })
-      .catch(() => {
-        if (active) setState({ status: 'error', venue: null })
+      .catch((error) => {
+        if (active) setState({ status: 'error', venue: null, error })
       })
 
     return () => {
@@ -58,13 +59,27 @@ export default function AdminPreviewPage() {
   }
 
   if (state.status !== 'ok' || !state.venue) {
+    const failed = state.status === 'error'
     return (
       <main className="grid min-h-screen place-items-center bg-[#fbf8f4] px-6 text-center">
         <div>
-          <h1 className="text-2xl font-semibold text-cafe-900">Sin acceso a esta vista previa</h1>
+          <h1 className="text-2xl font-semibold text-cafe-900">
+            {failed ? 'No pudimos cargar la vista previa' : 'Sin acceso a esta vista previa'}
+          </h1>
           <p className="mt-2 text-sm text-cafe-900/65">
-            No encontramos el negocio o tu cuenta no tiene permisos para administrarlo.
+            {failed
+              ? `${getErrorText(state.error, 'Hubo un problema al consultar los datos.')} Tu negocio no se borró.`
+              : 'No encontramos el negocio o tu cuenta no tiene permisos para administrarlo.'}
           </p>
+          {failed && (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-5 mr-2 min-h-[44px] rounded-full bg-cafe-700 px-5 text-sm font-semibold text-white hover:bg-cafe-900"
+            >
+              Reintentar
+            </button>
+          )}
           <Link
             to="/admin"
             className="mt-5 inline-flex rounded-full bg-cafe-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cafe-900"

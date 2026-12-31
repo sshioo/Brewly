@@ -39,8 +39,9 @@ export default function AdminVenuePage() {
     try {
       const venue = await getAdminVenueBySlug(slug)
       setState(venue ? { status: 'ok', venue } : { status: 'not_found', venue: null })
-    } catch {
-      setState({ status: 'error', venue: null })
+    } catch (error) {
+      // Lo que ya estaba abierto sigue en pantalla: cerrarlo borraría cambios sin guardar de otra pestaña.
+      setState((prev) => (prev.venue ? { ...prev, outdated: true } : { status: 'error', venue: null, error }))
     }
   }, [slug])
 
@@ -53,8 +54,8 @@ export default function AdminVenuePage() {
         if (!active) return
         setState(venue ? { status: 'ok', venue } : { status: 'not_found', venue: null })
       })
-      .catch(() => {
-        if (active) setState({ status: 'error', venue: null })
+      .catch((error) => {
+        if (active) setState({ status: 'error', venue: null, error })
       })
     return () => {
       active = false
@@ -80,13 +81,27 @@ export default function AdminVenuePage() {
   }
 
   if (state.status !== 'ok' || !state.venue) {
+    const failed = state.status === 'error'
     return (
       <main className="grid min-h-screen place-items-center bg-[#fbf8f4] px-6 text-center">
         <div className="max-w-md">
-          <h1 className="text-2xl font-semibold text-cafe-900">No encontramos este negocio</h1>
+          <h1 className="text-2xl font-semibold text-cafe-900">
+            {failed ? 'No pudimos cargar este negocio' : 'No encontramos este negocio'}
+          </h1>
           <p className="mt-2 text-sm text-cafe-900/65">
-            Verifica el enlace o entra con la cuenta que lo administra.
+            {failed
+              ? `${getErrorText(state.error, 'Hubo un problema al consultar los datos.')} Tu negocio no se borró.`
+              : 'Verifica el enlace o entra con la cuenta que lo administra.'}
           </p>
+          {failed && (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-5 mr-2 min-h-[44px] rounded-full bg-cafe-700 px-5 text-sm font-semibold text-white hover:bg-cafe-900"
+            >
+              Reintentar
+            </button>
+          )}
           <Link
             to="/admin"
             className="mt-5 inline-flex rounded-full bg-cafe-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cafe-900"
@@ -203,6 +218,14 @@ export default function AdminVenuePage() {
       </header>
 
       <main className="entra mx-auto max-w-5xl px-5 py-8 sm:px-8">
+        {state.outdated && (
+          <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 p-4 text-sm text-amber-950">
+            <p>Tu cambio se guardó, pero sin conexión esta pantalla sigue mostrando los datos anteriores.</p>
+            <button type="button" onClick={loadVenue} className="min-h-[44px] rounded-full bg-amber-900 px-5 font-semibold text-white hover:bg-amber-950">
+              Actualizar
+            </button>
+          </div>
+        )}
         <VenueReviewNotice venue={venue} />
         {/* Perfil y Diseño siguen montados al cambiar de pestaña para no perder lo que no se guardó. */}
         <div hidden={activeTab !== 'profile'}>

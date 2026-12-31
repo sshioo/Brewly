@@ -96,3 +96,26 @@ test('los errores se muestran en español', () => {
   assert.match(text({ code: 'PGRST303', message: 'JWT expired' }), /sesión/)
   assert.equal(text(undefined), 'No se pudo.')
 })
+
+test('la carta guardada vuelve sin fotos y no falla sin almacenamiento', async () => {
+  const { readVenueCopy, removeVenueCopy, saveVenueCopy } = await import('../src/lib/cartaGuardada.js')
+  const venue = { name: 'Demo', heroUrl: 'h', logoUrl: 'l', products: [{ id: '1', priceCents: 650, imageUrl: 'f' }] }
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const setStorage = (value) => Object.defineProperty(globalThis, 'localStorage', { value, configurable: true })
+  try {
+    setStorage(null)
+    saveVenueCopy('demo', venue)
+    assert.equal(readVenueCopy('demo'), null)
+
+    const data = new Map()
+    setStorage({ getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k) })
+    saveVenueCopy('demo', venue)
+    assert.deepEqual(readVenueCopy('demo').venue.products, [{ id: '1', priceCents: 650, imageUrl: '' }])
+    assert.equal(readVenueCopy('otra'), null)
+    removeVenueCopy('demo')
+    assert.equal(readVenueCopy('demo'), null)
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
+    else delete globalThis.localStorage
+  }
+})
