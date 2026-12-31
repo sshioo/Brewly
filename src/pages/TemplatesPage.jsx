@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import BusinessArt from '../components/landing/BusinessArt'
+import RubroCard from '../components/store/RubroCard'
 import { PLANTILLAS, getPlantilla } from '../data/plantillas'
 import { LAYOUTS } from '../lib/format'
 import { normalizeVenueRecord } from '../services/venueRepository'
@@ -75,19 +75,13 @@ export default function TemplatesPage() {
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {PLANTILLAS.map((item) => (
             <li key={item.id}>
-              <Link
+              <RubroCard
+                id={item.id}
+                name={item.name}
+                detail={`Diseño ${LAYOUTS.find((layout) => layout.id === item.theme.layout).name.toLowerCase()} con ${item.categories.length} categorías`}
+                theme={item.theme}
                 to={`/plantillas/${item.id}`}
-                className="flex h-full items-center gap-5 rounded-3xl p-6 transition hover:brightness-95"
-                style={{ backgroundColor: item.theme.background }}
-              >
-                <BusinessArt type={item.id} primary={item.theme.primary} accent={item.theme.accent} className="h-24 w-24 shrink-0" />
-                <span>
-                  <span className="block font-display text-3xl" style={{ color: item.theme.primary }}>{item.name}</span>
-                  <span className="mt-1 block text-sm text-cafe-900/75">
-                    Diseño {LAYOUTS.find((layout) => layout.id === item.theme.layout).name.toLowerCase()} con {item.categories.length} categorías
-                  </span>
-                </span>
-              </Link>
+              />
             </li>
           ))}
         </ul>

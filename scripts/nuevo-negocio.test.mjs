@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PLANTILLAS, PLANTILLA_OTRO } from '../src/data/plantillas.js'
+import { pickFoodArt } from '../src/lib/foodArt.js'
 import { isValidRuc } from '../src/lib/ruc.js'
 import { toSlug } from '../src/lib/slug.js'
 import { buildSql } from './nuevo-negocio.mjs'
@@ -38,4 +39,15 @@ test('el RUC exige 11 números con su dígito de control', () => {
   assert.ok(isValidRuc('20131312955')) // SUNAT
   assert.ok(isValidRuc('20100047218')) // BCP
   for (const ruc of ['20131312954', '30131312955', '2013131295', '', 'abcdefghijk']) assert.ok(!isValidRuc(ruc))
+})
+
+test('cada producto sin foto recibe un dibujo acorde', () => {
+  const pick = (name, rubro, extra) => pickFoodArt({ name, ...extra }, rubro)
+  assert.deepEqual(pick('Paleta de mango', 'heladeria'), { kind: 'paleta', color: '#f6b02c' })
+  assert.deepEqual(pick('Lúcuma con leche', 'jugueria'), { kind: 'batido', color: '#dd8a2e' })
+  assert.equal(pick('Torta de chocolate', 'panaderia', { description: 'Para 12 personas.' }).kind, 'tortaEntera')
+  assert.equal(pick('Algo nuevo', 'restaurante', { description: null }).kind, 'plato')
+  assert.equal(pick('Tres bolas', 'heladeria').kind, 'conoTriple')
+  assert.equal(pick('Pan integral de molde', 'panaderia').kind, 'molde')
+  assert.equal(pick('Algo nuevo', 'constructor').kind, 'plato')
 })

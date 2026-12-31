@@ -1,12 +1,13 @@
 import { formatPriceCents } from '../lib/format'
+import FoodArt from './store/FoodArt'
 
 const LIST_CLASS = {
   lista: 'mt-4 grid gap-3 md:grid-cols-2 md:gap-4',
-  vitrina: 'mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3',
-  carta: 'mt-3 grid md:grid-cols-2 md:gap-x-14',
+  vitrina: 'mt-5 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4',
+  carta: 'mt-4 grid grid-cols-1 rounded-3xl bg-white px-4 py-3 sm:px-10 sm:py-6 md:grid-cols-2 md:gap-x-14',
 }
 
-export default function ProductList({ layout, products, venue, isPreview }) {
+export default function ProductList({ layout, rubro, font, products, venue, isPreview }) {
   return (
     <ul className={LIST_CLASS[layout]}>
       {products.map((product) => {
@@ -24,16 +25,26 @@ export default function ProductList({ layout, products, venue, isPreview }) {
           product.imageUrl && (
             <img src={product.imageUrl} alt={product.imageAlt || product.name} loading="lazy" className={className} />
           )
+        // Sin foto, el dibujo del producto sobre un tono suave del color de acento.
+        const media = (className, artClassName) =>
+          image(`${className} object-cover`) || (
+            <div
+              className={`grid place-items-center ${className}`}
+              style={{ backgroundColor: 'color-mix(in srgb, var(--venue-accent) 32%, white)' }}
+            >
+              <FoodArt product={product} rubro={rubro} className={artClassName} />
+            </div>
+          )
         const dim = soldOut ? 'opacity-65' : ''
 
         if (layout === 'carta') {
           return (
-            <li key={product.id} className={`flex gap-4 border-b border-cafe-900/10 py-4 ${dim}`}>
-              {image('h-16 w-16 shrink-0 rounded-lg object-cover')}
+            <li key={product.id} className={`flex gap-4 items-center py-4 ${dim}`}>
+              {media('h-16 w-16 shrink-0 rounded-2xl sm:h-20 sm:w-20', 'h-12 w-12 sm:h-14 sm:w-14')}
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
-                  <h4 className="min-w-0 font-display text-xl leading-tight">{product.name}</h4>
-                  <span aria-hidden="true" className="min-w-4 flex-1 border-b border-dotted border-cafe-900/40" />
+                  <h4 className="min-w-0 text-xl leading-tight" style={{ fontFamily: font }}>{product.name}</h4>
+                  <span aria-hidden="true" className="min-w-2 flex-1 border-b border-dotted border-cafe-900/40" />
                   <p className="shrink-0 font-semibold tabular-nums" style={{ color: 'var(--venue-ink)' }}>{price}</p>
                 </div>
                 {detail}
@@ -46,14 +57,14 @@ export default function ProductList({ layout, products, venue, isPreview }) {
         if (layout === 'vitrina') {
           return (
             <li key={product.id} className={`flex flex-col overflow-hidden rounded-3xl bg-white ${dim}`}>
-              {image('aspect-square w-full object-cover')}
+              {media('aspect-square w-full', 'h-3/4 w-3/4')}
               <div className="flex flex-1 flex-col items-start p-4 sm:p-5">
-                <h4 className="text-lg font-semibold leading-tight">{product.name}</h4>
+                <h4 className="text-xl leading-tight" style={{ fontFamily: font }}>{product.name}</h4>
                 {detail}
                 {badge}
                 <div className="mt-auto pt-4">
                   <p
-                    className="rounded-full px-3 py-1 text-sm font-semibold tabular-nums"
+                    className="rounded-full px-3.5 py-1.5 text-base font-semibold tabular-nums"
                     style={{ backgroundColor: 'var(--venue-primary)', color: 'var(--venue-on-primary)' }}
                   >
                     {price}
@@ -65,14 +76,14 @@ export default function ProductList({ layout, products, venue, isPreview }) {
         }
 
         return (
-          <li key={product.id} className={`flex gap-4 rounded-2xl border border-cafe-900/10 bg-white p-4 ${dim}`}>
+          <li key={product.id} className={`flex items-center gap-4 rounded-3xl bg-white p-4 sm:p-5 ${dim}`}>
             <div className="min-w-0 flex-1">
-              <h4 className="font-semibold">{product.name}</h4>
+              <h4 className="text-xl leading-tight" style={{ fontFamily: font }}>{product.name}</h4>
               {detail}
-              <p className="mt-2 font-semibold tabular-nums" style={{ color: 'var(--venue-ink)' }}>{price}</p>
+              <p className="mt-3 text-lg font-semibold tabular-nums" style={{ color: 'var(--venue-ink)' }}>{price}</p>
               {badge}
             </div>
-            {image('h-28 w-28 shrink-0 rounded-xl object-cover sm:h-32 sm:w-32')}
+            {media('h-28 w-28 shrink-0 rounded-2xl sm:h-32 sm:w-32', 'h-20 w-20 sm:h-24 sm:w-24')}
           </li>
         )
       })}

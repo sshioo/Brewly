@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import BusinessArt from '../components/landing/BusinessArt'
 import ProductList from '../components/ProductList'
+import HeroEdge from '../components/store/HeroEdge'
+import HeroScene from '../components/store/HeroScene'
+import { getIdentidad } from '../data/identidades'
 import {
   getMapsUrl,
   getOpenStatus,
@@ -17,9 +19,8 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
   const [copied, setCopied] = useState(false)
 
   const theme = useMemo(() => normalizeTheme(venue.theme), [venue.theme])
-  // La carta impresa abre con texto centrado sobre el fondo; las demás, sobre el color del local.
-  const isMenuCard = theme.layout === 'carta'
-  const paperHero = isMenuCard && !venue.heroUrl
+  const identity = getIdentidad(theme.rubro)
+  const hasScene = Boolean(theme.rubro) && !venue.heroUrl
 
   const categories = useMemo(() => {
     const list = venue.categories ?? []
@@ -105,6 +106,7 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
         backgroundColor: 'var(--venue-bg)',
       }}
     >
+      {identity.fontUrl && <link rel="stylesheet" href={identity.fontUrl} precedence="default" />}
       {isPreview && (
         <div className="sticky top-0 z-30 border-b border-amber-300/60 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
@@ -154,7 +156,7 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
               </span>
             )}
             <span>
-              <span className="block font-semibold leading-tight">{venue.name}</span>
+              <span className="block text-lg leading-tight" style={{ fontFamily: identity.font }}>{venue.name}</span>
               <span className="block text-xs text-cafe-900/55">Página en Brewly</span>
             </span>
           </a>
@@ -175,68 +177,58 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
 
       <main id="inicio">
         <section
-          className="relative isolate overflow-hidden"
-          style={
-            paperHero
-              ? { color: 'var(--venue-ink)' }
-              : { backgroundColor: 'var(--venue-primary)', color: venue.heroUrl ? '#ffffff' : 'var(--venue-on-primary)' }
-          }
+          className="relative isolate"
+          style={{ backgroundColor: 'var(--venue-primary)', color: venue.heroUrl ? '#ffffff' : 'var(--venue-on-primary)' }}
         >
-          {venue.heroUrl ? (
+          {venue.heroUrl && (
             <>
               <img src={venue.heroUrl} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/50 to-black/20" />
+              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/50 to-black/20" />
             </>
-          ) : !isMenuCard && (
-            <div
-              aria-hidden="true"
-              className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full opacity-30 sm:h-[30rem] sm:w-[30rem]"
-              style={{ backgroundColor: 'var(--venue-accent)' }}
-            />
           )}
-          <div className={`mx-auto flex max-w-6xl items-end px-5 pb-10 pt-14 sm:px-8 sm:pb-14 ${venue.heroUrl ? 'min-h-[380px] sm:min-h-[460px]' : 'sm:pt-20'} ${isMenuCard ? 'justify-center text-center' : 'justify-between gap-10'}`}>
-            <div className="max-w-2xl">
-              {paperHero && theme.rubro && (
-                <BusinessArt type={theme.rubro} primary={theme.primary} accent={theme.accent} className="mx-auto mb-6 h-24 w-24" />
-              )}
-              {openStatus && (
-                <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-cafe-900">
-                  <span aria-hidden="true" className={`h-2 w-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-600' : 'bg-cafe-900/40'}`} />
-                  {openStatus.label}
-                </p>
-              )}
-              <h1 className="mt-4 font-display text-5xl leading-none tracking-tight sm:text-7xl">{venue.name}</h1>
-              {venue.description && (
-                <p className="mt-4 max-w-xl text-base leading-7 sm:text-lg">{venue.description}</p>
-              )}
-              <div className={`mt-7 flex flex-wrap gap-3 ${isMenuCard ? 'justify-center' : ''}`}>
-                {whatsappUrl && (
-                  <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center rounded-full bg-white px-5 text-sm font-semibold text-cafe-900 transition hover:bg-cafe-50">
-                    Escribir por WhatsApp
-                  </a>
+          <div className="overflow-hidden">
+            <div className={`mx-auto grid max-w-6xl px-5 pt-12 sm:px-8 ${hasScene ? 'md:min-h-[540px] md:grid-cols-[1.05fr_1fr] md:gap-8' : 'min-h-[400px] pb-20 sm:min-h-[500px] sm:pb-28'}`}>
+              <div className={`relative z-10 min-w-0 ${hasScene ? 'self-center md:pb-28 md:pt-4' : 'max-w-3xl self-end'}`}>
+                {openStatus && (
+                  <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-cafe-900">
+                    <span aria-hidden="true" className={`h-2 w-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-600' : 'bg-cafe-900/40'}`} />
+                    {openStatus.label}
+                  </p>
                 )}
-                {mapsUrl && (
-                  <a href={mapsUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center rounded-full border border-current px-5 text-sm font-semibold transition hover:bg-black/10">
-                    Cómo llegar
-                  </a>
+                <h1 className="mt-5 text-balance break-words text-[clamp(2.5rem,13vw,3.25rem)] leading-[0.98] sm:text-7xl lg:text-[5.25rem]" style={{ fontFamily: identity.font }}>
+                  {venue.name}
+                </h1>
+                {venue.description && (
+                  <p className="mt-5 max-w-md text-lg leading-relaxed sm:text-xl">{venue.description}</p>
                 )}
-                {!whatsappUrl && !mapsUrl && hasContactInfo && (
-                  <a href="#info" className="inline-flex min-h-[44px] items-center rounded-full border border-current px-5 text-sm font-semibold transition hover:bg-black/10">
-                    Horarios y contacto
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a href="#carta" className="inline-flex min-h-[48px] items-center rounded-full bg-white px-6 text-base font-semibold text-cafe-900 transition hover:bg-cafe-50">
+                    Ver la carta
                   </a>
-                )}
+                  {whatsappUrl && (
+                    <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center rounded-full border border-current px-6 text-base font-semibold transition hover:bg-black/10">
+                      WhatsApp
+                    </a>
+                  )}
+                  {mapsUrl && (
+                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center rounded-full border border-current px-6 text-base font-semibold transition hover:bg-black/10">
+                      Cómo llegar
+                    </a>
+                  )}
+                </div>
               </div>
+              {hasScene && (
+                <div className="relative mt-8 h-72 sm:h-96 md:mt-0 md:h-auto">
+                  <HeroScene rubro={theme.rubro} accent={theme.accent} className={`scene-in absolute left-1/2 top-0 max-w-none -translate-x-1/2 md:left-0 md:top-1/2 md:translate-x-0 ${identity.edge === 'goteo' ? 'w-72 sm:w-96 md:w-[31rem] md:-translate-y-1/2' : 'w-[25rem] sm:w-[32rem] md:w-[38rem] md:-translate-y-[47%]'}`} />
+                </div>
+              )}
             </div>
-            {!isMenuCard && !venue.heroUrl && theme.rubro && (
-              <div className="hidden h-64 w-64 shrink-0 place-items-center rounded-full bg-white md:grid">
-                <BusinessArt type={theme.rubro} primary={theme.primary} accent={theme.accent} className="h-40 w-40" />
-              </div>
-            )}
           </div>
+          <HeroEdge edge={identity.edge} color={venue.heroUrl ? 'transparent' : theme.primary} background={theme.background} />
         </section>
 
-        <section id="carta" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-10 sm:px-8 sm:py-14">
-          <h2 className="font-display text-4xl tracking-tight sm:text-5xl">Nuestra carta</h2>
+        <section id="carta" className={`mx-auto max-w-6xl scroll-mt-6 px-5 pb-16 sm:px-8 sm:pb-20 ${identity.edge === 'goteo' && !venue.heroUrl ? 'pt-24 sm:pt-36' : 'pt-14 sm:pt-20'}`}>
+          <h2 className="text-5xl leading-none sm:text-6xl" style={{ fontFamily: identity.font, color: 'var(--venue-ink)' }}>Nuestra carta</h2>
 
           {categories.length > 1 && (
             <div
@@ -275,12 +267,12 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
           )}
 
           {menuGroups.map(({ category, products: groupProducts }) => (
-            <section key={category.id} aria-labelledby={`cat-${category.id}`} className={isMenuCard ? 'mt-10' : 'mt-8'}>
-              <h3 id={`cat-${category.id}`} className={isMenuCard ? 'font-display text-3xl' : 'text-xl font-semibold'} style={{ color: 'var(--venue-ink)' }}>
+            <section key={category.id} aria-labelledby={`cat-${category.id}`} className="mt-12">
+              <h3 id={`cat-${category.id}`} className="text-3xl leading-tight sm:text-4xl" style={{ fontFamily: identity.font, color: 'var(--venue-ink)' }}>
                 {category.name}
               </h3>
-              {category.description && <p className="mt-1 text-sm text-cafe-900/70">{category.description}</p>}
-              <ProductList layout={theme.layout} products={groupProducts} venue={venue} isPreview={isPreview} />
+              {category.description && <p className="mt-1 text-base text-cafe-900/75">{category.description}</p>}
+              <ProductList layout={theme.layout} rubro={theme.rubro} font={identity.font} products={groupProducts} venue={venue} isPreview={isPreview} />
             </section>
           ))}
           {menuGroups.length === 0 && (
@@ -295,7 +287,7 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
             <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-2">
               {venue.openHours && venue.openHours.length > 0 && (
                 <div>
-                  <h2 className="text-2xl font-semibold tracking-tight">Horarios de atención</h2>
+                  <h2 className="text-3xl" style={{ fontFamily: identity.font, color: 'var(--venue-ink)' }}>Horarios de atención</h2>
                   <dl className="mt-4 divide-y divide-cafe-900/10 rounded-2xl border border-cafe-900/10 bg-white">
                     {venue.openHours.map((entry) => (
                       <div key={entry.day} className={`flex items-center justify-between px-4 py-3 text-sm ${entry.day === openStatus?.today ? 'bg-cafe-900/5 font-semibold' : ''}`}>
@@ -310,7 +302,7 @@ export default function StorefrontPage({ venue, isPreview = false, demoBanner = 
               )}
 
               {hasContactDetails && <div>
-                <h2 className="text-2xl font-semibold tracking-tight">Ubicación y contacto</h2>
+                <h2 className="text-3xl" style={{ fontFamily: identity.font, color: 'var(--venue-ink)' }}>Ubicación y contacto</h2>
                 <ul className="mt-4 space-y-3 rounded-2xl border border-cafe-900/10 bg-white p-5 text-sm text-cafe-900/80">
                   {venue.address && (
                     <li>

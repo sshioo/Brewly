@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test scripts/*.test.mjs",
-    "nuevo-negocio": "node scripts/nuevo-negocio.mjs"
+    "nuevo-negocio": "node scripts/nuevo-negocio.mjs",
+    "practica": "node scripts/practica.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

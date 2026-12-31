@@ -13,6 +13,9 @@ dist-ssr
 *.local
 # Altas de negocios: llevan datos de clientes
 nuevos-negocios
+
+# Datos del modo de práctica
+/practica
 .env
 .env.*
 !.env.example

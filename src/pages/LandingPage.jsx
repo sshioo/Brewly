@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import BusinessArt from '../components/landing/BusinessArt'
 import MenuSheet from '../components/landing/MenuSheet'
 import QrDemo from '../components/landing/QrDemo'
+import RubroCard from '../components/store/RubroCard'
 import { BUSINESS_TYPES } from '../data/businessTypes'
+import { PLANTILLA_OTRO } from '../data/plantillas'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { getWhatsappUrl, isWhatsappConfigured } from '../lib/contact'
 
@@ -209,23 +210,18 @@ export default function LandingPage() {
             </p>
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {BUSINESS_TYPES.map((type) => (
-                <li
-                  key={type.id}
-                  className="flex items-center gap-5 rounded-3xl p-6"
-                  style={{ backgroundColor: type.theme.background }}
-                >
-                  <BusinessArt type={type.id} primary={type.theme.primary} accent={type.theme.accent} className="h-20 w-20 shrink-0" />
-                  <div>
-                    <h3 className="font-display text-2xl" style={{ color: type.theme.primary }}>{type.name}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-cafe-900/75">{type.menuIdeas}</p>
-                  </div>
+                <li key={type.id}>
+                  <RubroCard id={type.id} name={type.name} detail={type.menuIdeas} theme={type.theme} to={`/plantillas/${type.id}`} />
                 </li>
               ))}
-              <li className="flex flex-col justify-center rounded-3xl bg-cafe-900 p-6 text-[#fbf8f4]">
-                <h3 className="font-display text-2xl">¿Otro rubro?</h3>
-                <p className="mt-1 text-sm leading-relaxed text-[#fbf8f4]/80">
-                  Pastelerías, sangucherías, food trucks o bares: las categorías las defines tú.
-                </p>
+              <li>
+                <RubroCard
+                  id="otro"
+                  name="¿Otro rubro?"
+                  detail="Pastelerías, food trucks o bares: las categorías las defines tú."
+                  theme={PLANTILLA_OTRO.theme}
+                  to="/admin?modo=registro"
+                />
               </li>
             </ul>
           </div>
