@@ -8,6 +8,16 @@
     scroll-padding-top: 5.5rem;
   }
   html:has(dialog[open]) { overflow: hidden; }
+
+  /* El cartel con QR solo existe al imprimir; ocupa la hoja y oculta el panel. */
+  .hoja-cartel { display: none; }
+  @media print {
+    body:has(> .hoja-cartel) > :not(.hoja-cartel) { display: none; }
+    body:has(> .hoja-cartel) { margin: 0; }
+    .hoja-cartel { display: grid; width: 210mm; height: 296.9mm; overflow: hidden; page: cartel; }
+    .hoja-cartel[data-copias='4'] { grid-template-columns: 1fr 1fr; }
+    @page cartel { size: A4 portrait; margin: 0; }
+  }
 }
 
 @layer components {
