@@ -1,12 +1,6 @@
 import { useState } from 'react'
-import {
-  CURRENCY_OPTIONS,
-  LAYOUTS,
-  mergeWithDefaultOpenHours,
-  normalizeTheme,
-} from '../../lib/format'
-import { removeReplacedImage, updateVenueProfile } from '../../services/venueRepository'
-import ImageUploadField from './ImageUploadField'
+import { CURRENCY_OPTIONS, mergeWithDefaultOpenHours } from '../../lib/format'
+import { updateVenueProfile } from '../../services/venueRepository'
 
 export default function VenueProfileTab({ venue, onSaved }) {
   const [form, setForm] = useState(() => ({
@@ -19,28 +13,13 @@ export default function VenueProfileTab({ venue, onSaved }) {
     website: venue.website ?? '',
     currency: venue.currency ?? 'PEN',
     locale: venue.locale ?? 'es-PE',
-    logoPath: venue.logoPath ?? '',
-    heroPath: venue.heroPath ?? '',
-    theme: normalizeTheme(venue.theme),
     openHours: mergeWithDefaultOpenHours(venue.openHours),
   }))
   const [saving, setSaving] = useState(false)
-  const [activeUploads, setActiveUploads] = useState(0)
   const [status, setStatus] = useState({ type: '', message: '' })
 
   function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }))
-  }
-
-  function trackUpload(uploading) {
-    setActiveUploads((count) => count + (uploading ? 1 : -1))
-  }
-
-  function updateTheme(key, value) {
-    setForm((prev) => ({
-      ...prev,
-      theme: { ...prev.theme, [key]: value },
-    }))
   }
 
   function updateHour(index, field, value) {
@@ -63,7 +42,6 @@ export default function VenueProfileTab({ venue, onSaved }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (activeUploads > 0) return
     if (!form.name.trim()) {
       setStatus({ type: 'error', message: 'El nombre del local es obligatorio.' })
       return
@@ -71,11 +49,7 @@ export default function VenueProfileTab({ venue, onSaved }) {
     setSaving(true)
     setStatus({ type: '', message: '' })
     try {
-      await updateVenueProfile(venue.id, form)
-      await Promise.all([
-        removeReplacedImage(venue.logoPath, form.logoPath),
-        removeReplacedImage(venue.heroPath, form.heroPath),
-      ])
+      await updateVenueProfile(venue.id, { ...venue, ...form })
       setStatus({ type: 'success', message: 'Perfil guardado correctamente.' })
       await onSaved()
     } catch (err) {
@@ -148,75 +122,6 @@ export default function VenueProfileTab({ venue, onSaved }) {
               className="mt-1 w-full rounded-xl border border-cafe-900/15 bg-cafe-50/50 px-3.5 py-2.5 text-sm text-cafe-900/70"
             />
           </div>
-        </div>
-
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          <ImageUploadField
-            label="Logo"
-            hint="JPG, PNG o WebP. Máximo 5 MB. Recomendado cuadrado."
-            venueId={venue.id}
-            folder="logo"
-            value={form.logoPath}
-            onChange={(path) => updateField('logoPath', path)}
-            onUploadingChange={trackUpload}
-            previewClassName="h-28 w-28 mx-auto my-3 rounded-full object-cover"
-          />
-          <ImageUploadField
-            label="Imagen principal (portada)"
-            hint="JPG, PNG o WebP. Máximo 5 MB. Formato horizontal."
-            venueId={venue.id}
-            folder="hero"
-            value={form.heroPath}
-            onChange={(path) => updateField('heroPath', path)}
-            onUploadingChange={trackUpload}
-            previewClassName="h-36 w-full object-cover"
-          />
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-cafe-900/10 bg-white p-6">
-        <h2 className="text-lg font-semibold text-cafe-900">Diseño y colores</h2>
-        <p className="mt-1 text-sm text-cafe-900/65">
-          Cambiar el diseño no modifica tus productos. Revísalo en la vista previa después de guardar.
-        </p>
-        <fieldset className="mt-4 grid gap-4 sm:grid-cols-3">
-          <legend className="sr-only">Diseño de la carta</legend>
-          {LAYOUTS.map((layout) => (
-            <label key={layout.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-cafe-900/15 p-3 has-[:checked]:border-cafe-700 has-[:checked]:bg-cafe-50">
-              <input
-                type="radio"
-                name="layout"
-                value={layout.id}
-                checked={form.theme.layout === layout.id}
-                onChange={() => updateTheme('layout', layout.id)}
-                className="mt-1 accent-cafe-700"
-              />
-              <span>
-                <span className="block text-sm font-medium text-cafe-900">{layout.name}</span>
-                <span className="block text-xs text-cafe-900/65">{layout.hint}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {[
-            { key: 'primary', label: 'Color principal' },
-            { key: 'accent', label: 'Color de acento' },
-            { key: 'background', label: 'Fondo de página' },
-          ].map((item) => (
-            <label key={item.key} className="flex items-center gap-3 rounded-xl border border-cafe-900/15 p-3">
-              <input
-                type="color"
-                value={form.theme[item.key]}
-                onChange={(event) => updateTheme(item.key, event.target.value)}
-                className="h-10 w-10 cursor-pointer rounded-lg border-0 bg-transparent p-0"
-              />
-              <div>
-                <span className="block text-sm font-medium text-cafe-900">{item.label}</span>
-                <span className="block font-mono text-xs text-cafe-900/55">{form.theme[item.key]}</span>
-              </div>
-            </label>
-          ))}
         </div>
       </section>
 
@@ -342,10 +247,10 @@ export default function VenueProfileTab({ venue, onSaved }) {
         </div>
         <button
           type="submit"
-          disabled={saving || activeUploads > 0}
+          disabled={saving}
           className="rounded-full bg-cafe-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60"
         >
-          {activeUploads > 0 ? 'Subiendo foto...' : saving ? 'Guardando...' : 'Guardar perfil'}
+          {saving ? 'Guardando...' : 'Guardar perfil'}
         </button>
       </div>
     </form>

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { getPaletas } from '../src/data/paletas.js'
 import { PLANTILLAS, PLANTILLA_OTRO } from '../src/data/plantillas.js'
 import { pickFoodArt } from '../src/lib/foodArt.js'
 import { isValidRuc } from '../src/lib/ruc.js'
@@ -50,4 +51,15 @@ test('cada producto sin foto recibe un dibujo acorde', () => {
   assert.equal(pick('Tres bolas', 'heladeria').kind, 'conoTriple')
   assert.equal(pick('Pan integral de molde', 'panaderia').kind, 'molde')
   assert.equal(pick('Algo nuevo', 'constructor').kind, 'plato')
+})
+
+test('cada rubro ofrece combinaciones válidas y empieza por la suya', () => {
+  for (const { id, theme } of [...PLANTILLAS, PLANTILLA_OTRO]) {
+    const paletas = getPaletas(id)
+    assert.equal(new Set(paletas.map((item) => item.name)).size, paletas.length)
+    if (id !== 'otro') assert.equal(paletas[0].primary, theme.primary)
+    for (const item of paletas) {
+      for (const key of ['primary', 'accent', 'background']) assert.match(item[key], /^#[0-9a-f]{6}$/)
+    }
+  }
 })

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { getAdminVenueBySlug } from '../services/venueRepository'
 import AdminLoginPage from './AdminLoginPage'
@@ -7,6 +7,7 @@ import StorefrontPage from './StorefrontPage'
 
 export default function AdminPreviewPage() {
   const { slug } = useParams()
+  const live = useSearchParams()[0].has('vivo')
   const { user, loading, isConfigured } = useAuth()
   // El id es estable; el objeto user cambia al volver a la pestaña y recargaría la página.
   const userId = user?.id
@@ -29,6 +30,19 @@ export default function AdminPreviewPage() {
       active = false
     }
   }, [slug, isConfigured, userId])
+
+  // Dentro de la pestaña Diseño recibe los cambios antes de guardarlos.
+  const ready = state.status === 'ok'
+  useEffect(() => {
+    if (!live || !ready) return undefined
+    function handleMessage(event) {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return
+      if (event.data?.type === 'brewly:draft') setState({ status: 'ok', venue: event.data.venue })
+    }
+    window.addEventListener('message', handleMessage)
+    window.parent.postMessage({ type: 'brewly:ready' }, window.location.origin)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [live, ready])
 
   if (loading) {
     return (
@@ -73,6 +87,7 @@ export default function AdminPreviewPage() {
     <StorefrontPage
       venue={state.venue}
       isPreview
+      showPreviewBar={!live}
       backToAdminUrl={`/admin/${state.venue.slug}`}
     />
   )

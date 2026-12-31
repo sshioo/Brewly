@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import QrShareCard from '../components/admin/QrShareCard'
 import VenueCategoriesTab from '../components/admin/VenueCategoriesTab'
+import VenueDesignTab from '../components/admin/VenueDesignTab'
 import VenueProductsTab from '../components/admin/VenueProductsTab'
 import VenueProfileTab from '../components/admin/VenueProfileTab'
 import VenueReviewNotice from '../components/admin/VenueReviewNotice'
@@ -11,6 +12,7 @@ import AdminLoginPage from './AdminLoginPage'
 
 const TABS = [
   { id: 'profile', label: 'Perfil' },
+  { id: 'design', label: 'Diseño' },
   { id: 'categories', label: 'Categorías' },
   { id: 'products', label: 'Productos' },
   { id: 'share', label: 'Publicar y QR' },
@@ -205,6 +207,10 @@ export default function AdminVenuePage() {
         {activeTab === 'profile' && (
           <VenueProfileTab key={venue.id} venue={venue} onSaved={loadVenue} />
         )}
+        {/* Sigue montada al cambiar de pestaña para no perder un diseño sin guardar. */}
+        <div hidden={activeTab !== 'design'}>
+          <VenueDesignTab key={venue.id} venue={venue} onSaved={loadVenue} />
+        </div>
         {activeTab === 'categories' && (
           <VenueCategoriesTab venue={venue} onSaved={loadVenue} />
         )}
