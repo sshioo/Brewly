@@ -35,7 +35,7 @@ Escanean tu QR o abren tu enlace. Sin descargar nada y sin crear una cuenta.
 
 Empiezas con un diseño hecho para tu rubro y lo haces tuyo. La tienda cambia frente a ti mientras eliges.
 
-![Panel de diseño con combinaciones de colores y la tienda en vivo al lado](docs/imagenes/diseno-en-vivo.png)
+![Panel de diseño con combinaciones de colores y la tienda en vivo al lado](docs/imagenes/panel-diseno.png)
 
 - **Colores:** combinaciones listas, o los tuyos.
 - **Carta:** en lista, en vitrina o como un menú impreso.
@@ -46,12 +46,30 @@ Empiezas con un diseño hecho para tu rubro y lo haces tuyo. La tienda cambia fr
 
 Un panel sencillo, pensado para quien atiende un negocio y no tiene tiempo que perder.
 
-![Panel de productos con precios y un interruptor para marcar lo agotado](docs/imagenes/panel-de-productos.png)
+![Panel de productos con precios y un interruptor para marcar lo agotado](docs/imagenes/panel-productos.png)
 
 - **¿Se acabó algo?** Apágalo con un toque y deja de aparecer en tu carta.
 - **¿Subió un precio?** Cámbialo en el momento.
 - **¿Aún no está lista?** Mira la vista previa y publícala cuando te guste.
-- **¿Mesas, vitrina o redes?** Usa tu código QR donde quieras.
+- **¿Cerraste sin guardar?** Te avisa antes de perder lo que cambiaste en tu perfil o tu diseño.
+
+## Tu cartel con QR, listo para imprimir
+
+Se arma solo, con los colores, la letra y las fotos de tu tienda.
+
+![Tres carteles con código QR, de un restaurante, una heladería y una juguería, cada uno con su estilo](docs/imagenes/cartel-qr.png)
+
+- **Para la vitrina:** un cartel grande en una hoja A4.
+- **Para las mesas:** cuatro por hoja, listos para recortar.
+- **Para lo que quieras:** descarga solo el QR y ponlo en tus redes, bolsas o empaques.
+
+## Cuidado hasta en los detalles
+
+![El logo de Brewly se dibuja solo: se traza el arco y brota la hoja](docs/imagenes/logo-animado.gif)
+
+- **Esperar se siente distinto.** Mientras algo carga, el logo se dibuja solo, y cada página entra con suavidad.
+- **Tu carta sigue ahí.** Si nuestro servicio falla un momento, quien ya visitó tu tienda ve la última carta que abrió.
+- **Pensada para el celular,** que es donde te van a ver.
 
 ## Empezar es simple
 
