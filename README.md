@@ -17,7 +17,7 @@ Brewly existe para que cualquier negocio de comida, por pequeño que sea, tenga 
 | Reenvías el menú a cada persona | Compartes tu enlace o tu código QR |
 | Dependes de alguien para cada cambio | Lo editas tú, cuando quieras |
 
-![Restaurante, heladería, juguería, cafetería y panadería, cada una con sus propios colores](docs/imagenes/rubros.png)
+![Restaurante, heladería, juguería, cafetería y panadería, cada una con su letra, sus colores y su ilustración](docs/imagenes/rubros.png)
 
 ## Lo que ven tus clientes
 
@@ -26,7 +26,7 @@ Escanean tu QR o abren tu enlace. Sin descargar nada y sin crear una cuenta.
 ![La página en el celular: si está abierto, la carta con precios, y el horario con la ubicación](docs/imagenes/celular.png)
 
 - **Si estás abierto ahora** y a qué hora cierras.
-- **Tu carta ordenada** por categorías, con precios y fotos.
+- **Tu carta ordenada** por categorías, con precios y fotos. Si aún no tienes foto, el producto lleva un dibujo.
 - **Tu WhatsApp** a un toque, para escribirte directamente.
 - **Cómo llegar** a tu local.
 
@@ -38,7 +38,7 @@ Un panel sencillo, pensado para quien atiende un negocio y no tiene tiempo que p
 
 - **¿Se acabó algo?** Márcalo como agotado y deja de aparecer en tu carta.
 - **¿Subió un precio?** Cámbialo en el momento.
-- **¿Quieres tu estilo?** Elige tus colores y sube tus fotos.
+- **¿Quieres tu estilo?** Empieza con el diseño de tu rubro, cambia los colores y sube tus fotos.
 - **¿Aún no está lista?** Mira la vista previa y publícala cuando te guste.
 - **¿Mesas, vitrina o redes?** Usa tu código QR donde quieras.
 
