@@ -18,6 +18,9 @@ const STEPS = [
 
 const ORDER = ['1 x Una bola: S/ 6.00', '2 x Dos bolas: S/ 20.00', '1 x Copa de fresa: S/ 15.00']
 
+// Alto de cada arco del cierre. En celular solo caben los tres del centro.
+const ARCHES = ['hidden h-56 lg:block', 'h-36 sm:h-64 lg:h-[17rem]', 'h-44 sm:h-80', 'h-36 sm:h-64 lg:h-[17rem]', 'hidden h-56 lg:block']
+
 const SECTIONS = [
   ['#rubros', 'Para quién'],
   ['#plataforma', 'Qué incluye'],
@@ -256,27 +259,16 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Cierre */}
-        <section id="contacto" className="scroll-mt-20 relative overflow-hidden bg-cafe-900 py-16 text-[#fbf8f4] sm:py-24">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(196,138,58,0.22),transparent_68%)]" />
-          <div className="relative mx-auto flex max-w-6xl flex-col gap-10 px-5 sm:px-8 md:flex-row md:items-center md:justify-between">
-            <div data-reveal className="max-w-2xl">
-              <h2 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
-                Tu carta merece <span className="italic text-cafe-300">su propia dirección</span>
-              </h2>
-              <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#fbf8f4]/80">
-                Ármala hoy con los productos de muestra y publícala cuando te guste.
-              </p>
-            </div>
-            <div data-reveal style={{ '--reveal-delay': '120ms' }} className="flex shrink-0 flex-col items-center gap-7">
-              <img
-                src="/logo-brewly-claro.png"
-                alt="Brewly, plataforma multigastronómica"
-                width="520"
-                height="360"
-                loading="lazy"
-                className="h-auto w-60"
-              />
+        {/* Cierre: los arcos repiten el del logo */}
+        <section id="contacto" className="scroll-mt-20 overflow-hidden bg-cafe-900 pt-16 text-[#fbf8f4] sm:pt-24">
+          <div className="mx-auto max-w-6xl px-5 text-center sm:px-8">
+            <h2 data-reveal className="mx-auto max-w-4xl text-balance font-display text-[3.1rem] leading-[0.98] tracking-tight sm:text-7xl lg:text-[5.5rem]">
+              Tu carta merece <span className="italic text-cafe-300 sm:block">su propia dirección</span>
+            </h2>
+            <p data-reveal className="mx-auto mt-6 max-w-md text-balance text-lg leading-relaxed text-[#fbf8f4]/80">
+              Ármala hoy con los productos de muestra y publícala cuando te guste.
+            </p>
+            <div data-reveal className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <PrimaryCta className="cta-inverse" />
               <Link to="/admin" className="cta-inverse-outline">
                 Entrar al panel
@@ -286,6 +278,27 @@ export default function LandingPage() {
                   Hablar por WhatsApp
                 </a>
               )}
+            </div>
+
+            <div aria-hidden="true" className="mt-24 grid grid-cols-3 items-end gap-3 sm:mt-28 sm:gap-5 lg:grid-cols-5">
+              {BUSINESS_TYPES.map((type, index) => (
+                <div
+                  key={type.id}
+                  data-reveal
+                  style={{ '--reveal-delay': `${index * 80}ms`, backgroundColor: type.theme.background }}
+                  className={`relative rounded-t-full ${ARCHES[index]}`}
+                >
+                  <img
+                    src={`/inicio/3d-${type.id}.webp`}
+                    alt=""
+                    width="560"
+                    height="560"
+                    loading="lazy"
+                    style={{ animationDelay: `${index * -1.3}s` }}
+                    className="flota absolute -left-[26%] top-0 h-auto w-[152%] max-w-none"
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </section>
