@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import AvisoPage from '../components/AvisoPage'
 import LogoLoader from '../components/LogoLoader'
 import { readVenueCopy, removeVenueCopy, saveVenueCopy } from '../lib/cartaGuardada'
 import { getPublicStorefrontBySlug } from '../services/venueRepository'
@@ -51,36 +52,21 @@ export default function StorefrontRoute() {
 
   if (state.status === 'error') {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#fbf8f4] px-6 text-center">
-        <div className="max-w-md">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cafe-700">Brewly</p>
-          <h1 className="mt-4 text-3xl font-semibold text-cafe-900">No pudimos cargar esta tienda</h1>
-          <p className="mt-3 text-cafe-900/70">
-            Hubo un problema al consultar los datos. Intenta nuevamente en unos momentos.
-          </p>
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-6 rounded-full bg-cafe-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cafe-900"
-          >
-            Reintentar
-          </button>
-        </div>
-      </main>
+      <AvisoPage
+        title="No pudimos cargar esta tienda"
+        detail="Hubo un problema al consultar los datos. Intenta nuevamente en unos momentos."
+      >
+        <button type="button" onClick={retry} className="cta-primary">Reintentar</button>
+      </AvisoPage>
     )
   }
 
   if (state.status === 'not_found' || !state.venue) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#fbf8f4] px-6 text-center">
-        <div className="max-w-md">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cafe-700">Brewly</p>
-          <h1 className="mt-4 text-3xl font-semibold text-cafe-900">No encontramos esta tienda</h1>
-          <p className="mt-3 text-cafe-900/70">
-            Revisa el enlace o pide al negocio que te comparta uno nuevo. Es posible que aún no esté publicada.
-          </p>
-        </div>
-      </main>
+      <AvisoPage
+        title="No encontramos esta tienda"
+        detail="Revisa el enlace o pide al negocio que te comparta uno nuevo. Es posible que aún no esté publicada."
+      />
     )
   }
 

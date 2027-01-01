@@ -1,6 +1,7 @@
-import { Suspense, lazy, useLayoutEffect } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect } from 'react'
 import { Link, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import AvisoPage from './components/AvisoPage'
 import LogoLoader from './components/LogoLoader'
 import StorefrontRoute from './pages/StorefrontRoute'
 
@@ -15,22 +16,18 @@ const ReviewPage = lazy(() => import('./pages/ReviewPage'))
 const TemplatesPage = lazy(() => import('./pages/TemplatesPage'))
 
 function NotFoundPage() {
+  useEffect(() => {
+    document.title = 'Página no encontrada | Brewly'
+  }, [])
+
   return (
-    <main className="grid min-h-screen place-items-center bg-[#fbf8f4] px-6 text-center">
-      <div className="max-w-md">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cafe-700">Brewly</p>
-        <h1 className="mt-4 text-3xl font-semibold text-cafe-900">Página no encontrada</h1>
-        <p className="mt-3 text-cafe-900/70">
-          Revisa la dirección o vuelve al inicio.
-        </p>
-        <Link
-          to="/"
-          className="mt-6 inline-flex rounded-full bg-cafe-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cafe-900"
-        >
-          Ir a inicio
-        </Link>
-      </div>
-    </main>
+    <AvisoPage
+      title={<>Esta página no está <em>en la carta</em></>}
+      detail="Puede que el enlace tenga un error o que la página ya no exista."
+    >
+      <Link to="/" className="cta-primary">Ir al inicio</Link>
+      <Link to="/plantillas" className="cta-outline">Ver plantillas</Link>
+    </AvisoPage>
   )
 }
 
