@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import Captcha from '../components/admin/Captcha'
 import VenueFields from '../components/admin/VenueFields'
 import { useAuth } from '../context/useAuth'
+import { captchaKey } from '../lib/captcha'
 import { authLinkFailed } from '../lib/supabase'
 import { requestPasswordReset, resendConfirmation, signUpWithEmail, updatePassword } from '../services/authService'
 
@@ -22,6 +24,7 @@ function getErrorMessage(err) {
   if (err?.code === 'weak_password') return 'Elige una contraseña más larga y difícil de adivinar.'
   if (err?.code === 'same_password') return 'La contraseña nueva debe ser distinta de la anterior.'
   if (err?.code === 'signup_disabled') return 'El registro está cerrado por ahora.'
+  if (err?.code === 'captcha_failed') return 'No pudimos comprobar que eres una persona. Intenta nuevamente.'
   if (err?.code === 'over_request_rate_limit' || err?.code === 'over_email_send_rate_limit') {
     return 'Demasiados intentos. Espera unos minutos.'
   }
@@ -37,9 +40,19 @@ export default function AdminLoginPage() {
   )
   const [notice, setNotice] = useState('')
   const [unconfirmedEmail, setUnconfirmedEmail] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [attempt, setAttempt] = useState(0)
 
   const requested = params.get('modo')
   const mode = needsPassword ? 'nueva' : ['registro', 'olvido'].includes(requested) ? requested : 'login'
+
+  const captcha = captchaKey && mode !== 'nueva' && <Captcha key={`${mode}-${attempt}`} onToken={setCaptchaToken} />
+
+  function isCaptchaReady() {
+    if (!captcha || captchaToken) return true
+    setError('Falta la comprobación de seguridad. Espera a que termine e intenta otra vez.')
+    return false
+  }
 
   function changeMode(next) {
     setError('')
@@ -50,15 +63,16 @@ export default function AdminLoginPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (!isCaptchaReady()) return
     const { email, password, ...negocio } = Object.fromEntries(new FormData(event.currentTarget))
     setError('')
     setNotice('')
     setUnconfirmedEmail('')
     setSubmitting(true)
     try {
-      if (mode === 'login') await signIn(email, password)
+      if (mode === 'login') await signIn(email, password, captchaToken)
       if (mode === 'registro') {
-        const { session } = await signUpWithEmail(email, password, negocio)
+        const { session } = await signUpWithEmail(email, password, negocio, captchaToken)
         if (!session) {
           // Supabase no dice si el correo ya tenía cuenta, para no revelarlo a extraños; en ese caso no envía nada.
           setNotice('Te enviamos un correo. Ábrelo y confirma tu cuenta para continuar. Si ya tenías una cuenta con ese correo, no te llegará nada: inicia sesión.')
@@ -66,7 +80,7 @@ export default function AdminLoginPage() {
         }
       }
       if (mode === 'olvido') {
-        await requestPasswordReset(email)
+        await requestPasswordReset(email, captchaToken)
         setNotice('Si ese correo tiene una cuenta, recibirás un enlace para crear otra contraseña.')
       }
       if (mode === 'nueva') {
@@ -77,19 +91,22 @@ export default function AdminLoginPage() {
       setError(getErrorMessage(err))
       if (err?.code === 'email_not_confirmed') setUnconfirmedEmail(email)
     } finally {
+      setAttempt((value) => value + 1)
       setSubmitting(false)
     }
   }
 
   async function handleResend() {
+    if (!isCaptchaReady()) return
     setError('')
     setSubmitting(true)
     try {
-      await resendConfirmation(unconfirmedEmail)
+      await resendConfirmation(unconfirmedEmail, captchaToken)
       setNotice('Listo, enviamos el correo otra vez. Revisa también la carpeta de spam.')
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
+      setAttempt((value) => value + 1)
       setSubmitting(false)
     }
   }
@@ -144,6 +161,7 @@ export default function AdminLoginPage() {
                   </label>
                 )}
                 {mode === 'registro' && <VenueFields />}
+                {captcha}
                 {error && (
                   <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800">{error}</p>
                 )}
@@ -154,6 +172,7 @@ export default function AdminLoginPage() {
             )}
             {unconfirmedEmail && (
               <>
+                {notice && captcha && <div className="mt-4">{captcha}</div>}
                 {notice && error && (
                   <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800">{error}</p>
                 )}

@@ -22,11 +22,12 @@ export function subscribeToAuthChanges(callback) {
   return () => data.subscription.unsubscribe()
 }
 
-export async function signInWithEmail(email, password) {
+export async function signInWithEmail(email, password, captchaToken) {
   const client = ensureClient()
   const { data, error } = await client.auth.signInWithPassword({
     email: email.trim(),
     password,
+    options: { captchaToken },
   })
   if (error) throw error
   return data
@@ -41,23 +42,23 @@ export async function signOut() {
 // Supabase solo acepta esta dirección si está en Authentication > URL Configuration.
 const adminUrl = () => `${window.location.origin}/admin`
 
-export async function signUpWithEmail(email, password, negocio) {
+export async function signUpWithEmail(email, password, negocio, captchaToken) {
   const { data, error } = await ensureClient().auth.signUp({
     email: email.trim(),
     password,
-    options: { emailRedirectTo: adminUrl(), data: { full_name: negocio.owner, negocio } },
+    options: { captchaToken, emailRedirectTo: adminUrl(), data: { full_name: negocio.owner, negocio } },
   })
   if (error) throw error
   return data
 }
 
-export async function resendConfirmation(email) {
-  const { error } = await ensureClient().auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: adminUrl() } })
+export async function resendConfirmation(email, captchaToken) {
+  const { error } = await ensureClient().auth.resend({ type: 'signup', email: email.trim(), options: { captchaToken, emailRedirectTo: adminUrl() } })
   if (error) throw error
 }
 
-export async function requestPasswordReset(email) {
-  const { error } = await ensureClient().auth.resetPasswordForEmail(email.trim(), { redirectTo: adminUrl() })
+export async function requestPasswordReset(email, captchaToken) {
+  const { error } = await ensureClient().auth.resetPasswordForEmail(email.trim(), { captchaToken, redirectTo: adminUrl() })
   if (error) throw error
 }
 

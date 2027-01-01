@@ -197,6 +197,7 @@ createServer(async (request, response) => {
 process.env.VITE_SUPABASE_URL = `http://localhost:${API_PORT}`
 process.env.VITE_SUPABASE_ANON_KEY = 'practica'
 process.env.VITE_API_BASE_URL = ''
+process.env.VITE_TURNSTILE_SITE_KEY = ''
 
 const vite = await createVite({
   cacheDir: 'node_modules/.vite-practica',

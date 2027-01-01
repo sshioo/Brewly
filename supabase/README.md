@@ -58,6 +58,10 @@ El dueño registra su cuenta y su negocio en `/admin?modo=registro`. Para que fu
 1. **Authentication → URL Configuration:** pon la dirección de la web en *Site URL* y añade `<tu-web>/admin` en *Redirect URLs* (y `http://localhost:5173/admin` para desarrollo).
 2. **Authentication → Sign In / Providers → Email:** deja activos el registro y la confirmación de correo.
 3. **Authentication → SMTP:** configura un proveedor de correo propio; el de Supabase es solo para pruebas y tiene un límite muy bajo.
+4. **Control contra robots** (Cloudflare Turnstile), en este orden para no dejar a nadie sin entrar:
+   - Crea un widget en Cloudflare → Turnstile con el dominio de la web y `localhost`.
+   - Pon su *Site Key* en `VITE_TURNSTILE_SITE_KEY` (Cloudflare Pages y `.env.local`) y publica de nuevo.
+   - Cuando la comprobación ya se vea en `/admin`, actívala en [Supabase](https://supabase.com/dashboard/project/_/auth/protection) (*Enable CAPTCHA protection* → Turnstile) con la *Secret Key*.
 
 Cada cuenta puede crear un negocio.
 

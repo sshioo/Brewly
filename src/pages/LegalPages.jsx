@@ -30,6 +30,7 @@ const PRIVACY = [
   ['Con quién los compartimos', [
     'Usamos Supabase para guardar los datos, las fotos y las cuentas, y Google Fonts para las tipografías, que recibe la dirección IP de quien visita la página. Sus servidores pueden estar fuera del Perú.',
     'El proveedor que aloja la página y Supabase también reciben la dirección IP de quien la visita, porque sin ella no pueden mostrarla.',
+    'Al registrarte o entrar, Cloudflare Turnstile comprueba que eres una persona. Para eso recibe tu dirección IP y datos técnicos de tu navegador.',
     'También los entregaremos si una autoridad competente lo exige conforme a la ley.',
   ]],
   ['Cuánto tiempo los guardamos', [
