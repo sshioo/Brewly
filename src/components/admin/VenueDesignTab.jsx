@@ -194,7 +194,7 @@ export default function VenueDesignTab({ venue, onSaved, onDirtyChange }) {
           <div className="mt-4 grid gap-6 sm:grid-cols-2">
             <ImageUploadField
               label="Logo"
-              hint="JPG, PNG o WebP. Máximo 5 MB. Recomendado cuadrado."
+              hint="JPG, PNG o WebP. Mejor si es cuadrado."
               venueId={venue.id}
               folder="logo"
               value={design.logoPath}
@@ -204,7 +204,7 @@ export default function VenueDesignTab({ venue, onSaved, onDirtyChange }) {
             />
             <ImageUploadField
               label="Foto de portada"
-              hint="Reemplaza la ilustración. JPG, PNG o WebP. Máximo 5 MB."
+              hint="Reemplaza la ilustración. JPG, PNG o WebP; si pesa mucho, la achicamos."
               venueId={venue.id}
               folder="hero"
               value={design.heroPath}

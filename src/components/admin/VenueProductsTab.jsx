@@ -351,7 +351,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
               <ImageUploadField
                 key={draft.formKey}
                 label="Foto del producto"
-                hint="JPG, PNG o WebP. Máximo 5 MB."
+                hint="JPG, PNG o WebP. Si pesa mucho, la achicamos."
                 venueId={venue.id}
                 folder="products"
                 value={draft.imagePath}

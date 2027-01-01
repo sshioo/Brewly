@@ -1,5 +1,6 @@
 import { getPlantilla } from '../data/plantillas'
 import { venues as demoVenues } from '../data/venues'
+import { shrinkImage } from '../lib/achicarFoto'
 import {
   DEFAULT_THEME,
   isExternalUrl,
@@ -49,7 +50,6 @@ function fromApiProduct(row) {
     sort_order: row.sortOrder ?? 0,
   }
 }
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const ALLOWED_MIME_TYPES = new Map([
   ['image/jpeg', 'jpg'],
   ['image/png', 'png'],
@@ -715,20 +715,17 @@ export async function swapSortOrders(table, firstItem, secondItem) {
 
 export async function uploadVenueImage(venueId, folder, file) {
   const client = ensureClient()
-  const extension = ALLOWED_MIME_TYPES.get(file.type)
-  if (!extension) {
+  if (!ALLOWED_MIME_TYPES.has(file.type)) {
     throw new Error('Formato no permitido. Usa imágenes JPG, PNG o WebP.')
   }
-  if (file.size > MAX_IMAGE_BYTES) {
-    throw new Error('La imagen supera el límite de 5 MB.')
-  }
 
-  const fileName = `${crypto.randomUUID()}.${extension}`
+  const image = await shrinkImage(file)
+  const fileName = `${crypto.randomUUID()}.${ALLOWED_MIME_TYPES.get(image.type)}`
   const path = `${venueId}/${folder}/${fileName}`
 
-  const { error } = await client.storage.from(MEDIA_BUCKET).upload(path, file, {
+  const { error } = await client.storage.from(MEDIA_BUCKET).upload(path, image, {
     cacheControl: '3600',
-    contentType: file.type,
+    contentType: image.type,
     upsert: false,
   })
 

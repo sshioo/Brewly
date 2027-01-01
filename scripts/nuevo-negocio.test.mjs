@@ -119,3 +119,10 @@ test('la carta guardada vuelve sin fotos y no falla sin almacenamiento', async (
     else delete globalThis.localStorage
   }
 })
+
+test('si no se puede achicar una foto, sube la original solo si pesa poco', async () => {
+  const { MAX_IMAGE_BYTES, shrinkImage } = await import('../src/lib/achicarFoto.js')
+  const small = { size: MAX_IMAGE_BYTES, type: 'image/jpeg' }
+  assert.equal(await shrinkImage(small), small)
+  await assert.rejects(shrinkImage({ size: MAX_IMAGE_BYTES + 1, type: 'image/jpeg' }), /No pudimos achicar/)
+})
