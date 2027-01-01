@@ -1,0 +1,222 @@
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { MODELOS } from './modelos'
+import { clamp01, getSoftDot, smooth } from './piezas'
+
+const ENTRY = 0.95
+const EXIT = 0.24
+
+// Llega, se pasa un poco y se acomoda.
+function settle(x) {
+  const k = clamp01(x) - 1
+  return 1 + 2.4 * k ** 3 + 1.4 * k ** 2
+}
+
+// Lanza un error si el equipo no puede mostrar 3D; quien lo llama deja el dibujo.
+export function createEscena(canvas, { still, onLost }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
+  renderer.toneMapping = THREE.NeutralToneMapping
+  renderer.toneMappingExposure = 1.08
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFShadowMap
+
+  const scene = new THREE.Scene()
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  const room = new RoomEnvironment()
+  scene.environment = pmrem.fromScene(room, 0.03).texture
+  scene.environmentIntensity = 0.62
+  room.dispose()
+  pmrem.dispose()
+
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40)
+  camera.position.set(0, 0, 10.4)
+
+  const key = new THREE.DirectionalLight('#fff3e0', 2.3)
+  key.position.set(-3.5, 6, 5)
+  key.castShadow = true
+  key.shadow.mapSize.set(1024, 1024)
+  key.shadow.radius = 5
+  key.shadow.bias = -0.0006
+  key.shadow.normalBias = 0.03
+  Object.assign(key.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: 1, far: 16 })
+  const rim = new THREE.DirectionalLight('#ffffff', 1.9)
+  rim.position.set(4, 2.5, -4)
+  scene.add(key, rim)
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.9, 1.15),
+    new THREE.MeshBasicMaterial({ map: getSoftDot(), transparent: true, opacity: 0.26, depthWrite: false }),
+  )
+  floor.position.set(0, -2.12, -1)
+  scene.add(floor)
+
+  const built = {}
+  let current = null
+  let leaving = null
+  let frame = 0
+  let last = 0
+  let visible = true
+  let drag = null
+  let spin = 0
+  let velocity = 0
+  let slow = 0
+  let ratio = Math.min(window.devicePixelRatio, 2)
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
+
+  function build(id) {
+    const model = MODELOS[id]()
+    const root = new THREE.Group()
+    const holders = model.pieces.map(({ object, ...entry }) => {
+      const holder = new THREE.Group()
+      holder.add(object)
+      root.add(holder)
+      return { holder, ...entry }
+    })
+    scene.add(root)
+    return { ...model, root, holders }
+  }
+
+  function pose(actor, t) {
+    const { view, root } = actor
+    actor.update(t)
+    for (const { holder, delay, from, spin: turns } of actor.holders) {
+      const x = (t - delay) / ENTRY
+      const k = settle(x)
+      holder.visible = x > 0
+      holder.position.copy(from).multiplyScalar(1 - k)
+      holder.scale.setScalar(Math.max(0.001, clamp01(x * 2.2)))
+      holder.rotation.y = (1 - smooth(0, 1, x)) * turns
+    }
+    root.rotation.set(view.tilt + pointer.sy * 0.16, view.turn + Math.sin(t * 0.45) * view.sway + pointer.sx * 0.32 + spin, 0)
+    root.position.x = view.x ?? 0
+    root.position.y = view.y + Math.sin(t * 1.1) * 0.045
+    root.scale.setScalar(view.scale)
+  }
+
+  function draw(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0)
+    last = now
+    if (!drag) {
+      spin += velocity * dt
+      velocity *= Math.exp(-dt * 1.6)
+      // Después de girarlo, vuelve solo a su mejor ángulo.
+      const home = Math.round(spin / (Math.PI * 2)) * Math.PI * 2
+      if (Math.abs(velocity) < 0.35) spin += (home - spin) * (1 - Math.exp(-dt * 1.4))
+    }
+    pointer.sx += (pointer.x - pointer.sx) * (1 - Math.exp(-dt * 5))
+    pointer.sy += (pointer.y - pointer.sy) * (1 - Math.exp(-dt * 5))
+    if (leaving) {
+      leaving.out += dt / EXIT
+      const k = clamp01(leaving.out)
+      leaving.root.scale.setScalar(leaving.view.scale * (1 - k * k) + 0.001)
+      leaving.root.rotation.y += dt * 9
+      leaving.root.position.y += dt * 2.5 * k
+      if (k === 1) {
+        leaving.root.visible = false
+        leaving = null
+      }
+    }
+    if (current && !leaving) {
+      current.root.visible = true
+      current.time += dt
+      pose(current, still ? 6.15 : current.time)
+    }
+    renderer.render(scene, camera)
+  }
+
+  const loop = (now) => {
+    // Si el equipo no llega a 30 cuadros por segundo, baja la nitidez antes que la fluidez.
+    slow = now - last > 34 ? slow + 1 : Math.max(0, slow - 1)
+    if (slow > 30 && ratio > 1) {
+      ratio = Math.max(1, ratio - 0.5)
+      renderer.setPixelRatio(ratio)
+      slow = 0
+    }
+    draw(now)
+    frame = requestAnimationFrame(loop)
+  }
+  function refresh() {
+    cancelAnimationFrame(frame)
+    frame = 0
+    if (!visible || document.hidden) return
+    last = performance.now()
+    if (still) draw(last)
+    else frame = requestAnimationFrame(loop)
+  }
+
+  const resize = new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect
+    if (!width) return
+    renderer.setPixelRatio(ratio)
+    renderer.setSize(width, height, false)
+    camera.aspect = width / height
+    camera.updateProjectionMatrix()
+    draw(performance.now())
+  })
+  resize.observe(canvas)
+  const sight = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    refresh()
+  })
+  sight.observe(canvas)
+
+  const listeners = new AbortController()
+  const on = (target, name, handler) => target.addEventListener(name, handler, { signal: listeners.signal })
+  on(document, 'visibilitychange', refresh)
+  on(canvas, 'webglcontextlost', onLost)
+  if (!still) {
+    on(window, 'pointermove', (event) => {
+      if (event.pointerType === 'mouse') {
+        pointer.x = (event.clientX / window.innerWidth) * 2 - 1
+        pointer.y = (event.clientY / window.innerHeight) * 2 - 1
+      }
+    })
+    on(canvas, 'pointerdown', (event) => {
+      canvas.setPointerCapture(event.pointerId)
+      drag = { x: event.clientX, at: event.timeStamp, moved: 0 }
+      velocity = 0
+    })
+    on(canvas, 'pointermove', (event) => {
+      if (!drag) return
+      const turn = ((event.clientX - drag.x) / canvas.clientWidth) * 4.5
+      const time = Math.max(0.008, (event.timeStamp - drag.at) / 1000)
+      spin += turn
+      velocity = THREE.MathUtils.clamp(velocity * 0.6 + (turn / time) * 0.4, -14, 14)
+      drag = { x: event.clientX, at: event.timeStamp }
+    })
+    for (const name of ['pointerup', 'pointercancel']) on(canvas, name, () => { drag = null })
+  }
+
+  return {
+    show({ id, theme }) {
+      if (leaving) leaving.root.visible = false
+      leaving = still ? null : current
+      if (still && current) current.root.visible = false
+      if (leaving) leaving.out = 0
+      current = built[id] ??= build(id)
+      if (leaving === current) leaving = null
+      current.time = 0
+      current.root.visible = false
+      spin = velocity = 0
+      floor.material.color.set(theme.primary)
+      rim.color.set(theme.accent)
+      refresh()
+    },
+    destroy() {
+      cancelAnimationFrame(frame)
+      listeners.abort()
+      resize.disconnect()
+      sight.disconnect()
+      scene.traverse((object) => {
+        object.geometry?.dispose()
+        for (const material of [object.material ?? []].flat()) {
+          material.bumpMap?.dispose()
+          material.map?.dispose()
+          material.dispose()
+        }
+      })
+      scene.environment.dispose()
+      renderer.dispose()
+    },
+  }
+}

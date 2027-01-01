@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
+import BusinessScene from '../components/landing/BusinessScene'
 import Phone from '../components/landing/Phone'
 import PosterDemo from '../components/landing/PosterDemo'
 import RubroCard from '../components/store/RubroCard'
@@ -97,10 +98,10 @@ export default function LandingPage() {
       </header>
 
       <main id="contenido">
-        {/* Hero: la vista previa cambia con el rubro elegido */}
-        <section className="transition-colors duration-500" style={{ backgroundColor: business.theme.background }}>
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-24 lg:pt-20">
-            <div className="min-w-0">
+        {/* Portada: la escena 3D cambia con el rubro elegido */}
+        <section className="overflow-hidden transition-colors duration-500" style={{ backgroundColor: business.theme.background }}>
+          <div className="mx-auto grid max-w-6xl px-5 pb-14 pt-10 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:gap-x-6 lg:pb-16 lg:pt-10">
+            <div className="min-w-0 lg:self-end">
               <h1 className="font-display text-[3.1rem] leading-[0.98] tracking-tight sm:text-6xl lg:text-[4.6rem]">
                 Tu{' '}
                 <span className="italic transition-colors duration-500" style={{ color: business.theme.primary }}>
@@ -112,8 +113,15 @@ export default function LandingPage() {
                 Para restaurantes, heladerías, juguerías, cafeterías y más. Carta, precios, horarios y contacto
                 en un solo enlace que tú actualizas cuando quieras.
               </p>
+            </div>
 
-              <p id="rubro-label" className="mt-8 text-sm font-medium">Elige tu rubro y mira cómo se vería</p>
+            <BusinessScene
+              business={business}
+              className="mx-auto -my-2 aspect-square w-full max-w-[30rem] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-10 lg:my-0 lg:w-[calc(100%+2.5rem)] lg:max-w-none"
+            />
+
+            <div className="min-w-0 lg:self-start">
+              <p id="rubro-label" className="text-sm font-medium lg:mt-8">Elige tu rubro y mira qué pasa</p>
               <div role="group" aria-labelledby="rubro-label" className="mt-3 flex flex-wrap gap-2">
                 {BUSINESS_TYPES.map((type) => {
                   const selected = type.id === business.id
@@ -140,17 +148,6 @@ export default function LandingPage() {
                   Ver la tienda completa
                 </Link>
               </div>
-            </div>
-
-            <div className="min-w-0">
-              <Phone
-                key={business.id}
-                src={`/inicio/tienda-${business.id}.webp`}
-                alt={`Tienda de muestra de ${business.exampleName} en un celular`}
-                fetchPriority="high"
-                className="scene-in mx-auto w-[17rem] sm:w-[19rem]"
-              />
-              <p className="mt-5 text-center text-sm text-cafe-900/75">Negocio de ejemplo</p>
             </div>
           </div>
         </section>
