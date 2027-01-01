@@ -215,7 +215,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
             </>
           )}
           <div className="overflow-hidden">
-            <div className={`mx-auto grid max-w-6xl px-5 pt-12 sm:px-8 ${hasScene ? 'md:min-h-[540px] md:grid-cols-[1.05fr_1fr] md:gap-8' : 'min-h-[400px] pb-20 sm:min-h-[500px] sm:pb-28'}`}>
+            <div className={`mx-auto grid max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12 ${hasScene ? 'md:min-h-[540px] md:grid-cols-[1.05fr_1fr] md:gap-8' : 'min-h-[340px] pb-16 sm:min-h-[500px] sm:pb-28'}`}>
               <div className={`relative z-10 min-w-0 ${hasScene ? 'self-center md:pb-28 md:pt-4' : 'max-w-3xl self-end'}`}>
                 {openStatus && (
                   <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-cafe-900">
@@ -223,31 +223,31 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
                     {openStatus.label}
                   </p>
                 )}
-                <h1 className="mt-5 text-balance break-words text-[clamp(2.5rem,13vw,3.25rem)] leading-[0.98] sm:text-7xl lg:text-[5.25rem]" style={{ fontFamily: identity.font }}>
+                <h1 className="mt-4 text-balance sm:mt-5 break-words text-[clamp(2.5rem,13vw,3.25rem)] leading-[0.98] sm:text-7xl lg:text-[5.25rem]" style={{ fontFamily: identity.font }}>
                   {venue.name}
                 </h1>
                 {venue.description && (
-                  <p className="mt-5 max-w-md text-lg leading-relaxed sm:text-xl">{venue.description}</p>
+                  <p className="mt-3 max-w-md text-lg sm:mt-5 leading-relaxed sm:text-xl">{venue.description}</p>
                 )}
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <a href="#carta" className="inline-flex min-h-[48px] items-center rounded-full bg-white px-6 text-base font-semibold text-cafe-900 transition hover:bg-cafe-50">
+                <div className="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
+                  <a href="#carta" className="inline-flex min-h-[48px] items-center rounded-full bg-white px-6 text-base max-sm:flex-auto max-sm:justify-center max-sm:px-3 max-sm:text-sm font-semibold text-cafe-900 transition hover:bg-cafe-50">
                     Ver la carta
                   </a>
                   {whatsappUrl && (
-                    <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center rounded-full border border-current px-6 text-base font-semibold transition hover:bg-black/10">
+                    <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center rounded-full border border-current px-6 text-base max-sm:flex-auto max-sm:justify-center max-sm:px-3 max-sm:text-sm font-semibold transition hover:bg-black/10">
                       WhatsApp
                     </a>
                   )}
                   {mapsUrl && (
-                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center rounded-full border border-current px-6 text-base font-semibold transition hover:bg-black/10">
+                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center rounded-full border border-current px-6 text-base max-sm:flex-auto max-sm:justify-center max-sm:px-3 max-sm:text-sm font-semibold transition hover:bg-black/10">
                       Cómo llegar
                     </a>
                   )}
                 </div>
               </div>
               {hasScene && (
-                <div className="relative mt-8 h-72 sm:h-96 md:mt-0 md:h-auto">
-                  <HeroScene rubro={theme.rubro} accent={theme.accent} className={`scene-in absolute left-1/2 top-0 max-w-none -translate-x-1/2 md:left-0 md:top-1/2 md:translate-x-0 ${identity.edge === 'goteo' ? 'w-72 sm:w-96 md:w-[31rem] md:-translate-y-1/2' : 'w-[25rem] sm:w-[32rem] md:w-[38rem] md:-translate-y-[47%]'}`} />
+                <div className="relative mt-5 h-40 sm:h-64 md:mt-0 md:h-auto">
+                  <HeroScene rubro={theme.rubro} accent={theme.accent} className={`scene-in absolute left-1/2 top-0 max-w-none -translate-x-1/2 md:left-0 md:top-1/2 md:translate-x-0 ${identity.edge === 'goteo' ? 'w-40 sm:w-64 md:w-[31rem] md:-translate-y-1/2' : 'w-[17rem] sm:w-[26rem] md:w-[38rem] md:-translate-y-[47%]'}`} />
                 </div>
               )}
             </div>
@@ -255,12 +255,12 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
           <HeroEdge edge={identity.edge} color={venue.heroUrl ? 'transparent' : theme.primary} background={theme.background} />
         </section>
 
-        <section id="carta" className={`mx-auto max-w-6xl scroll-mt-6 px-5 pb-16 sm:px-8 sm:pb-20 ${identity.edge === 'goteo' && !venue.heroUrl ? 'pt-24 sm:pt-36' : 'pt-14 sm:pt-20'}`}>
-          <h2 className="text-5xl leading-none sm:text-6xl" style={{ fontFamily: identity.font, color: 'var(--venue-ink)' }}>Nuestra carta</h2>
+        <section id="carta" className={`mx-auto max-w-6xl scroll-mt-6 px-5 pb-16 sm:px-8 sm:pb-20 ${identity.edge === 'goteo' && !venue.heroUrl ? 'pt-20 sm:pt-36' : 'pt-8 sm:pt-20'}`}>
+          <h2 className="text-[2.5rem] leading-none sm:text-6xl" style={{ fontFamily: identity.font, color: 'var(--venue-ink)' }}>Nuestra carta</h2>
 
           {categories.length > 1 && (
             <div
-              className={`-mx-5 mt-4 px-5 py-3 sm:-mx-8 sm:px-8 ${isPreview ? '' : 'sticky top-0 z-20'}`}
+              className={`-mx-5 mt-2 px-5 py-2 sm:-mx-8 sm:mt-4 sm:py-3 sm:px-8 ${isPreview ? '' : 'sticky top-0 z-20'}`}
               style={{ backgroundColor: 'var(--venue-bg)' }}
             >
               <div role="group" aria-label="Filtrar productos por categoría" className="flex gap-2 overflow-x-auto p-1">
@@ -295,7 +295,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
           )}
 
           {menuGroups.map(({ category, products: groupProducts }) => (
-            <section key={category.id} aria-labelledby={`cat-${category.id}`} className="mt-12">
+            <section key={category.id} aria-labelledby={`cat-${category.id}`} className="mt-5 sm:mt-12">
               <h3 id={`cat-${category.id}`} className="text-3xl leading-tight sm:text-4xl" style={{ fontFamily: identity.font, color: 'var(--venue-ink)' }}>
                 {category.name}
               </h3>

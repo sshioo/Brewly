@@ -1,4 +1,4 @@
-![Brewly: tu negocio, en una página que se siente tuya](docs/imagenes/portada.png)
+![Brewly: tu negocio, en una página que se siente tuya](docs/imagenes/tu-negocio.png)
 
 <h3 align="center">La página propia de tu restaurante, heladería, juguería, cafetería o panadería.</h3>
 
@@ -24,7 +24,7 @@ Brewly existe para que cualquier negocio de comida, por pequeño que sea, tenga 
 
 Escanean tu QR o abren tu enlace. Sin descargar nada y sin crear una cuenta.
 
-![Tres celulares: entran a la tienda, eligen productos de la carta y envían el pedido por WhatsApp](docs/imagenes/pedidos-whatsapp.png)
+![Tres celulares: entran a la tienda, eligen productos de la carta y envían el pedido por WhatsApp](docs/imagenes/pedidos-por-whatsapp.png)
 
 - **Piden en un momento.** Eligen productos y cantidades, ven el total y dejan una nota, como "sin cebolla".
 - **Te escriben por WhatsApp** con el pedido ya redactado. Tú lo confirmas y coordinas el pago en el chat.
@@ -35,7 +35,7 @@ Escanean tu QR o abren tu enlace. Sin descargar nada y sin crear una cuenta.
 
 Empiezas con un diseño hecho para tu rubro y lo haces tuyo. La tienda cambia frente a ti mientras eliges.
 
-![Panel de diseño con combinaciones de colores y la tienda en vivo al lado](docs/imagenes/panel-diseno.png)
+![Panel de diseño con combinaciones de colores y la tienda en vivo al lado](docs/imagenes/elige-tus-colores.png)
 
 - **Colores:** combinaciones listas, o los tuyos.
 - **Carta:** en lista, en vitrina o como un menú impreso.
