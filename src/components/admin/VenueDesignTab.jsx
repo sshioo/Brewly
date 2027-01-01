@@ -236,7 +236,7 @@ export default function VenueDesignTab({ venue, onSaved, onDirtyChange }) {
             <button
               type="submit"
               disabled={!dirty || saving || activeUploads > 0}
-              className="min-h-[44px] rounded-full bg-cafe-700 px-5 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-50"
+              className="min-h-[44px] rounded-full bg-cafe-900 px-5 text-sm font-semibold text-white transition hover:bg-cafe-700 disabled:opacity-50"
             >
               {activeUploads > 0 ? 'Subiendo foto...' : saving ? 'Guardando...' : 'Guardar diseño'}
             </button>

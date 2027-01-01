@@ -113,7 +113,7 @@ export default function QrShareCard({ venue }) {
           type="button"
           disabled={!svgMarkup}
           onClick={() => window.print()}
-          className="mt-5 min-h-[48px] rounded-full bg-cafe-700 px-7 text-base font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-50"
+          className="mt-5 min-h-[48px] rounded-full bg-cafe-900 px-7 text-base font-semibold text-white transition hover:bg-cafe-700 disabled:opacity-50"
         >
           Imprimir cartel
         </button>

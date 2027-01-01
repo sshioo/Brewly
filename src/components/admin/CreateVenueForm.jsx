@@ -29,9 +29,9 @@ export default function CreateVenueForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-2xl rounded-3xl border border-cafe-900/10 bg-white p-6 sm:p-8">
-      <h2 className="font-display text-4xl tracking-tight">Cuéntanos de tu negocio</h2>
-      <p className="mt-2 text-cafe-900/70">
+    <form onSubmit={handleSubmit} className="mx-auto max-w-2xl rounded-3xl bg-white p-6 sm:p-10">
+      <h2 className="font-display text-5xl leading-none tracking-tight">Cuéntanos de tu <span className="italic text-[#9c341b]">negocio</span></h2>
+      <p className="mt-3 text-cafe-900/75">
         Armamos tu página con una carta de muestra. Nadie la ve hasta que tú la publiques.
       </p>
 

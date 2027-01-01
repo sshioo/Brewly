@@ -55,19 +55,21 @@ export default function AdminDashboardPage() {
     return <AdminLoginPage />
   }
 
+  const publishedCount = venues.filter((venue) => venue.isPublished).length
+
   return (
     <div className="min-h-screen bg-[#fbf8f4] text-cafe-900">
-      <header className="border-b border-cafe-900/10 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-5 py-4 sm:px-8">
+      <header className="sticky top-0 z-40 bg-[#fbeadf]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-3 sm:px-8 sm:py-4">
           <Link to="/" className="inline-flex min-h-[44px] items-center">
             <BrandLogo />
           </Link>
           <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-cafe-900/70 sm:inline">{user.email}</span>
+            <span className="hidden max-w-64 truncate text-[15px] text-cafe-900/75 sm:inline">{user.user_metadata?.full_name}</span>
             <button
               type="button"
               onClick={signOut}
-              className="rounded-full border border-cafe-900/15 min-h-[44px] px-4 text-sm font-medium text-cafe-900 transition hover:bg-cafe-50 sm:px-5"
+              className="min-h-[44px] rounded-full px-4 text-[15px] font-medium transition hover:bg-cafe-900/5"
             >
               Cerrar sesión
             </button>
@@ -75,10 +77,23 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
-      <main className="entra mx-auto max-w-5xl px-5 py-10 sm:px-8">
+      {/* Franja de color como la portada de la página de inicio; el contenido se monta sobre ella. */}
+      <div className="bg-[#fbeadf] pb-28 pt-8 sm:pb-36 sm:pt-12">
         {(loadingVenues || venues.length > 0) && (
-          <h1 className="mb-8 font-display text-5xl leading-none tracking-tight">Mis negocios</h1>
+          <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 sm:px-8">
+            <h1 className="font-display text-[3.1rem] leading-[0.98] tracking-tight sm:text-7xl">
+              Mis <span className="italic text-[#9c341b]">negocios</span>
+            </h1>
+            {venues.length > 1 && (
+              <p className="text-base text-cafe-900/80 sm:pb-2">
+                {venues.length} negocios, {publishedCount} {publishedCount === 1 ? 'publicado' : 'publicados'}
+              </p>
+            )}
+          </div>
         )}
+      </div>
+
+      <main className="entra mx-auto -mt-20 max-w-6xl px-5 pb-16 sm:-mt-24 sm:px-8">
         {error && (
           <p role="alert" className="mb-6 rounded-xl bg-red-50 p-4 text-sm font-medium text-red-800">
             {error}
@@ -90,7 +105,7 @@ export default function AdminDashboardPage() {
         ) : venues.length === 0 ? (
           !error && <CreateVenueForm />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-5 lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-2">
             {venues.map((venue) => <VenueCard key={venue.id} venue={venue} />)}
           </div>
         )}

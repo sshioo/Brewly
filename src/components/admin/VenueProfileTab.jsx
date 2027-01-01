@@ -180,7 +180,7 @@ export default function VenueProfileTab({ venue, onSaved, onDirtyChange }) {
         <button
           type="submit"
           disabled={saving || !dirty}
-          className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-50"
+          className="min-h-[44px] rounded-full bg-cafe-900 px-6 text-sm font-semibold text-white transition hover:bg-cafe-700 disabled:opacity-50"
         >
           {saving ? 'Guardando...' : 'Guardar perfil'}
         </button>

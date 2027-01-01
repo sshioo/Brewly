@@ -75,14 +75,14 @@ export default function AdminPreviewPage() {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-5 mr-2 min-h-[44px] rounded-full bg-cafe-700 px-5 text-sm font-semibold text-white hover:bg-cafe-900"
+              className="mt-5 mr-2 min-h-[44px] rounded-full bg-cafe-900 px-5 text-sm font-semibold text-white hover:bg-cafe-700"
             >
               Reintentar
             </button>
           )}
           <Link
             to="/admin"
-            className="mt-5 inline-flex rounded-full bg-cafe-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cafe-900"
+            className="mt-5 inline-flex rounded-full bg-cafe-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cafe-700"
           >
             Volver a mis negocios
           </Link>

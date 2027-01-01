@@ -105,10 +105,10 @@ export default function AdminLoginPage() {
   )
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#fbf8f4] px-5 py-12">
-      <div className={`w-full ${mode === 'registro' ? 'max-w-2xl' : 'max-w-md'} rounded-3xl border border-cafe-900/10 bg-white p-6 shadow-sm sm:p-8`}>
+    <main className="grid min-h-screen place-items-center bg-[#fbeadf] px-5 py-12">
+      <div className={`w-full ${mode === 'registro' ? 'max-w-2xl' : 'max-w-md'} rounded-3xl bg-white p-6 sm:p-10`}>
         <img src="/logo-brewly-completo.png" alt="Brewly, plataforma multigastronómica" width="501" height="339" className="mx-auto h-auto w-52" />
-        <h1 className="mt-7 font-display text-4xl tracking-tight text-cafe-900">{MODES[mode].title}</h1>
+        <h1 className="mt-7 font-display text-5xl leading-none tracking-tight text-cafe-900">{MODES[mode].title}</h1>
 
         {!isConfigured ? (
           <p className="mt-5 rounded-2xl border border-amber-300/70 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">

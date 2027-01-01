@@ -227,7 +227,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
         <button
           type="button"
           onClick={openCreate}
-          className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900"
+          className="min-h-[44px] rounded-full bg-cafe-900 px-6 text-sm font-semibold text-white transition hover:bg-cafe-700"
         >
           Nuevo producto
         </button>
@@ -241,7 +241,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
             onClick={() => setFilterCategoryId(category.id)}
             className={`min-h-[44px] shrink-0 rounded-full border px-4 text-sm font-medium transition ${
               filterCategoryId === category.id
-                ? 'border-cafe-700 bg-cafe-700 text-white'
+                ? 'border-cafe-900 bg-cafe-900 text-white'
                 : 'border-cafe-900/15 bg-white text-cafe-900/75 hover:bg-cafe-50'
             }`}
           >
@@ -394,7 +394,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
                 <button
                   type="submit"
                   disabled={busy || draft.uploading}
-                  className="min-h-[48px] flex-1 rounded-full bg-cafe-700 px-4 sm:px-6 text-base font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60 sm:flex-none"
+                  className="min-h-[48px] flex-1 rounded-full bg-cafe-900 px-4 sm:px-6 text-base font-semibold text-white transition hover:bg-cafe-700 disabled:opacity-60 sm:flex-none"
                 >
                   {draft.uploading ? 'Subiendo foto...' : busy ? 'Guardando...' : draft.id ? 'Guardar cambios' : 'Crear producto'}
                 </button>

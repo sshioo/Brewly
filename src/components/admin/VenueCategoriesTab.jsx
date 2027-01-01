@@ -128,7 +128,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
         <button
           type="button"
           onClick={() => openDraft()}
-          className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900"
+          className="min-h-[44px] rounded-full bg-cafe-900 px-6 text-sm font-semibold text-white transition hover:bg-cafe-700"
         >
           Nueva categoría
         </button>
@@ -179,7 +179,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
               <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{status.message}</p>
             )}
             <div className="flex flex-wrap gap-2 pt-1">
-              <button type="submit" disabled={busy} className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60">
+              <button type="submit" disabled={busy} className="min-h-[44px] rounded-full bg-cafe-900 px-6 text-sm font-semibold text-white transition hover:bg-cafe-700 disabled:opacity-60">
                 {busy ? 'Guardando...' : draft.id ? 'Guardar cambios' : 'Crear categoría'}
               </button>
               <button type="button" onClick={() => dialogRef.current?.close()} className="min-h-[44px] rounded-full border border-cafe-900/20 px-5 text-sm font-medium hover:bg-cafe-50">

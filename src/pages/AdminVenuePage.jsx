@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import BrandLogo from '../components/BrandLogo'
 import LogoLoader from '../components/LogoLoader'
 import QrShareCard from '../components/admin/QrShareCard'
 import VenueCategoriesTab from '../components/admin/VenueCategoriesTab'
@@ -9,6 +10,7 @@ import VenueProfileTab from '../components/admin/VenueProfileTab'
 import VenueReviewNotice from '../components/admin/VenueReviewNotice'
 import { useAuth } from '../context/useAuth'
 import { getErrorText } from '../lib/errores'
+import { normalizeTheme } from '../lib/format'
 import { useUnsavedWarning } from '../lib/useUnsavedWarning'
 import { getAdminVenueBySlug, setVenuePublished } from '../services/venueRepository'
 import AdminLoginPage from './AdminLoginPage'
@@ -97,14 +99,14 @@ export default function AdminVenuePage() {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-5 mr-2 min-h-[44px] rounded-full bg-cafe-700 px-5 text-sm font-semibold text-white hover:bg-cafe-900"
+              className="mt-5 mr-2 min-h-[44px] rounded-full bg-cafe-900 px-5 text-sm font-semibold text-white hover:bg-cafe-700"
             >
               Reintentar
             </button>
           )}
           <Link
             to="/admin"
-            className="mt-5 inline-flex rounded-full bg-cafe-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cafe-900"
+            className="mt-5 inline-flex rounded-full bg-cafe-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cafe-700"
           >
             Volver a mis negocios
           </Link>
@@ -149,74 +151,77 @@ export default function AdminVenuePage() {
 
   return (
     <div className="min-h-screen bg-[#fbf8f4] text-cafe-900">
-      <header className="border-b border-cafe-900/10 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3 sm:px-8 sm:py-4">
+      {/* Como en la página de inicio, la barra toma el color del negocio. En celular todo cabe en dos filas. */}
+      <header style={{ backgroundColor: normalizeTheme(venue.theme).background }}>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-3 px-5 py-3 sm:px-8 sm:py-4 lg:gap-y-5">
+          <Link to="/" className="hidden min-h-[44px] items-center lg:inline-flex">
+            <BrandLogo />
+          </Link>
           <Link
             to="/admin"
-            className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-cafe-900/20 text-sm font-medium hover:bg-cafe-50 sm:px-4"
+            className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-[15px] font-medium transition hover:bg-cafe-900/5 max-sm:border max-sm:border-cafe-900/20 sm:px-4 lg:ml-4"
           >
             <span aria-hidden="true">←</span>
             <span className="max-sm:sr-only">Mis negocios</span>
           </Link>
-          <div className="min-w-0 flex-1 sm:flex sm:flex-wrap sm:items-center sm:gap-x-2">
-            <h1 className="truncate text-lg font-semibold leading-tight sm:text-xl">{venue.name}</h1>
-            <span
-              className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                venue.isPublished
-                  ? 'bg-emerald-100 text-emerald-900'
-                  : 'bg-amber-100 text-amber-900'
-              }`}
-            >
-              {venue.isPublished ? 'Publicada' : 'Borrador'}
-            </span>
-            <p className="hidden w-full truncate text-sm text-cafe-900/75 sm:block">
+
+          <div className="min-w-0 flex-1 lg:order-2">
+            <div className="sm:flex sm:items-center sm:gap-3">
+              <h1 className="truncate text-lg font-semibold leading-tight sm:font-display sm:text-4xl sm:pb-1 sm:font-normal sm:tracking-tight lg:text-5xl">{venue.name}</h1>
+              <span
+                className={`inline-block shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  venue.isPublished
+                    ? 'bg-emerald-100 text-emerald-900'
+                    : 'bg-amber-100 text-amber-900'
+                }`}
+              >
+                {venue.isPublished ? 'Publicada' : 'Borrador'}
+              </span>
+            </div>
+            <p className="hidden truncate text-sm text-cafe-900/75 lg:block">
               /c/{venue.slug} · {isOwner ? 'Propietario' : 'Editor'}
             </p>
           </div>
 
-          <Link
-            to={`/admin/${venue.slug}/preview`}
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-cafe-700/40 px-4 text-sm font-semibold text-cafe-700 transition hover:bg-cafe-50 sm:px-5"
-          >
-            Vista previa
-          </Link>
           {/* En celular se cierra sesión desde Mis negocios. */}
           <button
             type="button"
             data-leaves
             onClick={signOut}
-            className="hidden min-h-[44px] shrink-0 rounded-full border border-cafe-900/20 px-5 text-sm font-medium hover:bg-cafe-50 sm:block"
+            className="hidden min-h-[44px] shrink-0 rounded-full px-4 text-[15px] font-medium transition hover:bg-cafe-900/5 sm:block lg:ml-auto"
           >
             Salir
           </button>
-        </div>
+          <Link to={`/admin/${venue.slug}/preview`} className="cta-primary shrink-0 max-sm:!px-4">
+            Vista previa
+          </Link>
+          <span aria-hidden="true" className="hidden basis-full lg:order-1 lg:block" />
 
-        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:gap-1.5 sm:px-8 sm:pb-4" aria-label="Secciones de edición">
-          {TABS.map((tab) => {
-            const selected = activeTab === tab.id
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-current={selected ? 'page' : undefined}
-                onClick={(event) => {
-                  setActiveTab(tab.id)
-                  event.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' })
-                }}
-                className={`min-h-[44px] shrink-0 rounded-full px-3 sm:px-4 text-sm font-medium transition ${
-                  selected
-                    ? 'bg-cafe-900 text-white'
-                    : 'text-cafe-900/80 hover:bg-cafe-50'
-                }`}
-              >
-                {tab.label}
-              </button>
-            )
-          })}
-        </nav>
+          <nav className="-mx-5 flex basis-[calc(100%+2.5rem)] gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:basis-full sm:px-0 lg:order-3 lg:basis-auto" aria-label="Secciones de edición">
+            {TABS.map((tab) => {
+              const selected = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-current={selected ? 'page' : undefined}
+                  onClick={(event) => {
+                    setActiveTab(tab.id)
+                    event.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' })
+                  }}
+                  className={`min-h-[44px] shrink-0 rounded-full px-3 text-[15px] font-medium transition sm:px-4 ${
+                    selected ? 'bg-cafe-900 text-white' : 'hover:bg-cafe-900/5'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
+          </nav>
+        </div>
       </header>
 
-      <main className="entra mx-auto max-w-5xl px-5 py-5 sm:px-8 sm:py-8">
+      <main className="entra mx-auto max-w-6xl px-5 py-5 sm:px-8 sm:py-8">
         {state.outdated && (
           <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 p-4 text-sm text-amber-950">
             <p>Tu cambio se guardó, pero sin conexión esta pantalla sigue mostrando los datos anteriores.</p>

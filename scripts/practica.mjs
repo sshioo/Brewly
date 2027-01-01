@@ -19,7 +19,7 @@ const USER = {
   role: 'authenticated',
   email: 'practica@brewly.test',
   app_metadata: {},
-  user_metadata: {},
+  user_metadata: { full_name: 'Jeix' },
   created_at: '2026-12-31T00:00:00Z',
 }
 

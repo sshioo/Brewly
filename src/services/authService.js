@@ -45,7 +45,7 @@ export async function signUpWithEmail(email, password, negocio) {
   const { data, error } = await ensureClient().auth.signUp({
     email: email.trim(),
     password,
-    options: { emailRedirectTo: adminUrl(), data: { negocio } },
+    options: { emailRedirectTo: adminUrl(), data: { full_name: negocio.owner, negocio } },
   })
   if (error) throw error
   return data
