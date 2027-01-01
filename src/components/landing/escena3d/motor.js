@@ -59,6 +59,7 @@ export function createEscena(canvas, { still, onLost }) {
   let drag = null
   let spin = 0
   let velocity = 0
+  let scrolled = 0
   let slow = 0
   let ratio = Math.min(window.devicePixelRatio, 2)
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
@@ -87,7 +88,7 @@ export function createEscena(canvas, { still, onLost }) {
       holder.scale.setScalar(Math.max(0.001, clamp01(x * 2.2)))
       holder.rotation.y = (1 - smooth(0, 1, x)) * turns
     }
-    root.rotation.set(view.tilt + pointer.sy * 0.16, view.turn + Math.sin(t * 0.45) * view.sway + pointer.sx * 0.32 + spin, 0)
+    root.rotation.set(view.tilt + pointer.sy * 0.16 + scrolled * 0.3, view.turn + Math.sin(t * 0.45) * view.sway + pointer.sx * 0.32 + spin + scrolled * 3.6, 0)
     root.position.x = view.x ?? 0
     root.position.y = view.y + Math.sin(t * 1.1) * 0.045
     root.scale.setScalar(view.scale)
@@ -105,6 +106,8 @@ export function createEscena(canvas, { still, onLost }) {
     }
     pointer.sx += (pointer.x - pointer.sx) * (1 - Math.exp(-dt * 5))
     pointer.sy += (pointer.y - pointer.sy) * (1 - Math.exp(-dt * 5))
+    // Al bajar por la página, la comida gira.
+    if (!still) scrolled += (clamp01(window.scrollY / window.innerHeight) - scrolled) * (1 - Math.exp(-dt * 7))
     if (leaving) {
       leaving.out += dt / EXIT
       const k = clamp01(leaving.out)

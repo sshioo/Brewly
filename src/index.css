@@ -26,10 +26,16 @@
     .scene-in { animation: scene-in 700ms cubic-bezier(0.16, 1, 0.3, 1); }
     /* Lo que aparece dentro (página, pestaña o lista ya cargada) entra suave; el logo de carga no se reinicia. */
     .entra > :not(.carga) { animation: entra 450ms cubic-bezier(0.16, 1, 0.3, 1); }
-    .flota { animation: flota 5.2s ease-in-out infinite; }
+    .flota { animation: flota 5.2s ease-in-out var(--fase, 0s) infinite; }
+    .baja { animation: baja 1.9s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+    @keyframes baja {
+      0% { opacity: 0; translate: 0 -70%; }
+      40%, 60% { opacity: 1; translate: 0 0; }
+      100% { opacity: 0; translate: 0 70%; }
+    }
     @keyframes flota {
-      0%, 100% { translate: 0 -19%; }
-      50% { translate: 0 -24%; }
+      0%, 100% { translate: 0 -18%; transform: rotate(-2.5deg); }
+      50% { translate: 0 -25%; transform: rotate(2.5deg); }
     }
     @keyframes entra {
       from { opacity: 0; translate: 0 18px; }
@@ -125,4 +131,120 @@
   .cta-outline:active,
   .cta-inverse:active,
   .cta-inverse-outline:active { transform: none; }
+}
+
+/* Animaciones que avanzan con el scroll. Donde el navegador no las tiene, queda la aparición de arriba. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .al-bajar { view-timeline: --bloque block; }
+    /* Los rubros llegan apilados como una baraja y se reparten; en celular, hacia la derecha. */
+    .al-bajar-baraja { view-timeline: --baraja block, --tarjeta block; }
+    .al-bajar-tarjeta {
+      --paso: calc(100% + 1rem);
+      --lado: calc(var(--i) * -1 * var(--paso));
+      --gira: 4deg;
+      z-index: calc(9 - var(--i));
+      animation: al-bajar-reparte ease-in-out both;
+      animation-timeline: --baraja;
+      animation-range: cover 12% cover 36%;
+    }
+    .al-bajar-tarjeta:nth-child(odd) { --gira: -3deg; }
+    .al-bajar-tarjeta img { animation: al-bajar-salta linear both; animation-timeline: --tarjeta; animation-range: cover 12% cover 46%; }
+    .al-bajar-sube,
+    .al-bajar-mensaje,
+    .al-bajar-mensaje li,
+    .al-bajar-mensaje > p:last-child,
+    .al-bajar-entra,
+    .al-bajar-cartel,
+    .al-bajar-arco,
+    .pasos > li::before { animation: al-bajar-sube linear both; animation-timeline: --bloque; }
+
+    .al-bajar-sube { --sube: 9rem; animation-range: cover 5% cover 42%; }
+    .al-bajar-mensaje { animation-name: al-bajar-brota; transform-origin: top right; animation-range: cover 30% cover 40%; }
+    .al-bajar-mensaje li,
+    .al-bajar-mensaje > p:last-child { animation-name: al-bajar-escribe; animation-range: cover 38% cover 42%; }
+    .al-bajar-mensaje li:nth-child(2) { animation-range: cover 41% cover 45%; }
+    .al-bajar-mensaje li:nth-child(3) { animation-range: cover 44% cover 48%; }
+    .al-bajar-mensaje > p:last-child { animation-range: cover 47% cover 51%; }
+    .al-bajar-entra { --lado: 45%; animation-range: cover 10% cover 48%; }
+    .al-bajar-cartel { --sube: 65%; --gira: 9deg; animation-range: cover 12% cover 52%; }
+    .al-bajar-arco { --sube: 110%; animation-range: entry calc(var(--orden) * 10%) entry calc(65% + var(--orden) * 10%); }
+    .al-bajar-arco img {
+      animation: flota 5.2s ease-in-out var(--fase) infinite, al-bajar-estalla linear both;
+      animation-timeline: auto, --bloque;
+      animation-range: normal, entry calc(40% + var(--orden) * 12%) entry calc(100% + var(--orden) * 12%);
+    }
+
+    .al-bajar-nombre {
+      animation: al-bajar-brota linear both;
+      animation-timeline: --bloque;
+      animation-range: entry calc(80% + var(--orden) * 12%) entry calc(100% + var(--orden) * 12%);
+    }
+
+    @keyframes al-bajar-sube {
+      from { translate: var(--lado, 0) var(--sube, 0); rotate: var(--gira, 0deg); }
+    }
+    @keyframes al-bajar-reparte {
+      from { translate: var(--lado) var(--sube, 0); rotate: var(--gira); scale: 0.9; }
+    }
+    @keyframes al-bajar-salta {
+      from { translate: 0 75%; scale: 0.45; rotate: -25deg; }
+      65% { translate: 0 0; scale: 1.05; rotate: 6deg; }
+    }
+    /* Sin translate: ese lo usa flota. */
+    @keyframes al-bajar-estalla {
+      from { scale: 0; rotate: -70deg; }
+      65% { scale: 1.16; rotate: 9deg; }
+    }
+    @keyframes al-bajar-brota {
+      from { opacity: 0; scale: 0.4; }
+    }
+    @keyframes al-bajar-escribe {
+      from { opacity: 0; translate: -0.75rem 0; }
+    }
+  }
+
+  /* Con varias filas, el mazo espera en el centro de la primera y cada fila se reparte al llegar. */
+  @media (min-width: 640px) {
+    .al-bajar-tarjeta {
+      --sube: calc(var(--fila, 0) * -1 * var(--paso));
+      --lado: calc(var(--paso) / 2);
+      view-timeline: --tarjeta block;
+      animation-range: cover calc(8% + var(--fila, 0) * 16%) cover calc(21% + var(--fila, 0) * 17%);
+    }
+    .al-bajar-tarjeta:nth-child(odd) { --gira: -8deg; }
+    .al-bajar-tarjeta:nth-child(even) { --gira: 7deg; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .al-bajar-tarjeta:nth-child(even) { --lado: calc(var(--paso) / -2); }
+    .al-bajar-tarjeta:nth-child(n + 3) { --fila: 1; }
+    .al-bajar-tarjeta:nth-child(n + 5) { --fila: 2; }
+  }
+  @media (min-width: 1024px) {
+    .al-bajar-tarjeta { --lado: 0; animation-range: cover calc(11% + var(--fila, 0) * 13%) cover calc(25% + var(--fila, 0) * 17%); }
+    .al-bajar-tarjeta:nth-child(3n + 1) { --lado: var(--paso); }
+    .al-bajar-tarjeta:nth-child(3n) { --lado: calc(var(--paso) * -1); }
+    .al-bajar-tarjeta:nth-child(n + 4) { --fila: 1; }
+  }
+}
+
+/* La línea une los tres pasos y se dibuja al bajar. */
+@media (min-width: 768px) {
+  .pasos > li { position: relative; padding-top: 1.75rem; }
+  .pasos > li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: -3rem;
+    height: 2px;
+    background: #c48a3a;
+    transform-origin: left;
+    animation-name: linea;
+    animation-range: cover 22% cover 34%;
+  }
+  .pasos > li:last-child::before { right: 0; }
+  .pasos > li:nth-child(2)::before { animation-range: cover 34% cover 46%; }
+  .pasos > li:nth-child(3)::before { animation-range: cover 46% cover 58%; }
+  @keyframes linea { from { scale: 0 1; } }
 }

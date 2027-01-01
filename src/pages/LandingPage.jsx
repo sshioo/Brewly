@@ -5,6 +5,7 @@ import BusinessScene from '../components/landing/BusinessScene'
 import Phone from '../components/landing/Phone'
 import PosterDemo from '../components/landing/PosterDemo'
 import RubroCard from '../components/store/RubroCard'
+import { getIdentidad } from '../data/identidades'
 import { BUSINESS_TYPES } from '../data/businessTypes'
 import { PLANTILLA_OTRO } from '../data/plantillas'
 import { useScrollReveal } from '../hooks/useScrollReveal'
@@ -102,8 +103,8 @@ export default function LandingPage() {
 
       <main id="contenido">
         {/* Portada: la escena 3D cambia con el rubro elegido */}
-        <section className="overflow-hidden transition-colors duration-500" style={{ backgroundColor: business.theme.background }}>
-          <div className="mx-auto grid max-w-6xl px-5 pb-14 pt-10 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:gap-x-6 lg:pb-16 lg:pt-10">
+        <section className="relative overflow-hidden transition-colors duration-500" style={{ backgroundColor: business.theme.background }}>
+          <div className="mx-auto grid max-w-6xl px-5 pb-24 pt-10 sm:px-8 lg:min-h-[calc(100svh-1.75rem)] lg:grid-cols-[1fr_1.05fr] lg:content-center lg:gap-x-6 lg:pb-28 lg:pt-6">
             <div className="min-w-0 lg:self-end">
               <h1 className="font-display text-[3.1rem] leading-[0.98] tracking-tight sm:text-6xl lg:text-[4.6rem]">
                 Tu{' '}
@@ -153,10 +154,19 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
+          <a
+            href="#rubros"
+            aria-label="Ver más"
+            className="absolute bottom-[3.75rem] left-1/2 hidden h-11 w-11 -translate-x-1/2 place-items-center rounded-full border border-cafe-900/25 transition-colors hover:bg-white/60 lg:grid"
+          >
+            <svg viewBox="0 0 20 20" className="baja h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M10 3v13M4.5 10.5 10 16l5.5-5.5" />
+            </svg>
+          </a>
         </section>
 
-        {/* Rubros */}
-        <section id="rubros" className="scroll-mt-20 overflow-hidden bg-white py-16 sm:py-24">
+        {/* Rubros: sube sobre la portada, que en computadora llena la pantalla hasta este borde. */}
+        <section id="rubros" className="relative z-10 -mt-12 scroll-mt-16 overflow-clip rounded-t-[3rem] bg-white py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <h2 data-reveal className="max-w-3xl font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
               Si tienes una carta, tienes un lugar aquí
@@ -165,13 +175,13 @@ export default function LandingPage() {
               Cada negocio ordena sus productos a su manera y usa sus propios colores.
             </p>
             {/* En celular se deslizan hacia el lado para no alargar la página. */}
-            <ul className="-mx-5 mt-10 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
-              {BUSINESS_TYPES.map((type) => (
-                <li key={type.id} className="w-[17rem] shrink-0 snap-start sm:w-auto">
+            <ul className="al-bajar-baraja -mx-5 mt-10 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+              {BUSINESS_TYPES.map((type, index) => (
+                <li key={type.id} style={{ '--i': index }} className="al-bajar-tarjeta w-[17rem] shrink-0 snap-start sm:w-auto">
                   <RubroCard id={type.id} name={type.name} detail={type.menuIdeas} theme={type.theme} to={`/plantillas/${type.id}`} />
                 </li>
               ))}
-              <li className="w-[17rem] shrink-0 snap-start sm:w-auto">
+              <li style={{ '--i': BUSINESS_TYPES.length }} className="al-bajar-tarjeta w-[17rem] shrink-0 snap-start sm:w-auto">
                 <RubroCard
                   id="otro"
                   name="¿Otro rubro?"
@@ -192,14 +202,14 @@ export default function LandingPage() {
             </h2>
 
             <div className="mt-10 grid gap-4 lg:grid-cols-2">
-              <article data-reveal className="relative flex flex-col overflow-hidden rounded-3xl bg-[#edf5df] px-6 pt-8 sm:px-10 sm:pt-10 lg:row-span-2">
+              <article data-reveal className="al-bajar relative flex flex-col overflow-hidden rounded-3xl bg-[#edf5df] px-6 pt-8 sm:px-10 sm:pt-10 lg:row-span-2">
                 <h3 className="font-display text-4xl leading-none tracking-tight text-[#245a28]">El pedido llega a tu WhatsApp</h3>
                 <p className="mt-3 max-w-md text-base leading-relaxed text-cafe-900/80">
                   Ya escrito y con el total. Tú confirmas y coordinas el pago.
                 </p>
                 <div className="relative mx-auto mt-8 h-[27rem] w-full max-w-sm sm:h-[32rem] lg:mt-auto lg:h-[39rem]">
-                  <Phone src="/inicio/pedido.webp" alt="Pedido de muestra con tres productos, el total y el botón para enviarlo por WhatsApp" loading="lazy" className="absolute left-0 top-0 w-[15.5rem] sm:w-[19rem]" />
-                  <div className="absolute right-0 top-[13rem] w-[13.5rem] rounded-2xl rounded-tr-sm bg-[#d9fdd3] p-4 text-sm leading-snug shadow-[0_16px_36px_-12px_rgba(43,26,18,0.5)] sm:top-[17rem] sm:w-60">
+                  <Phone src="/inicio/pedido.webp" alt="Pedido de muestra con tres productos, el total y el botón para enviarlo por WhatsApp" loading="lazy" className="al-bajar-sube absolute left-0 top-0 w-[15.5rem] sm:w-[19rem]" />
+                  <div className="al-bajar-mensaje absolute right-0 top-[13rem] w-[13.5rem] rounded-2xl rounded-tr-sm bg-[#d9fdd3] p-4 text-sm leading-snug shadow-[0_16px_36px_-12px_rgba(43,26,18,0.5)] sm:top-[17rem] sm:w-60">
                     <p>Hola, quiero hacer un pedido en <strong>Heladería La Plaza</strong>:</p>
                     <ul className="mt-2">
                       {ORDER.map((line) => <li key={line}>{line}</li>)}
@@ -209,7 +219,7 @@ export default function LandingPage() {
                 </div>
               </article>
 
-              <article data-reveal className="overflow-hidden rounded-3xl bg-[#fdebf1] pl-6 pt-8 sm:pl-10 sm:pt-10">
+              <article data-reveal className="al-bajar overflow-hidden rounded-3xl bg-[#fdebf1] pl-6 pt-8 sm:pl-10 sm:pt-10">
                 <h3 className="pr-6 font-display text-4xl leading-none tracking-tight text-[#9c2852]">Cambias un precio y listo</h3>
                 <p className="mt-3 max-w-md pr-6 text-base leading-relaxed text-cafe-900/80">
                   ¿Se acabó algo? Lo apagas con un toque y deja de verse.
@@ -220,18 +230,18 @@ export default function LandingPage() {
                   width="1120"
                   height="960"
                   loading="lazy"
-                  className="mt-8 block h-60 w-full rounded-tl-3xl object-cover object-left-top shadow-[0_0_50px_-14px_rgba(43,26,18,0.45)] sm:h-72"
+                  className="al-bajar-entra mt-8 block h-60 w-full rounded-tl-3xl object-cover object-left-top shadow-[0_0_50px_-14px_rgba(43,26,18,0.45)] sm:h-72"
                 />
               </article>
 
-              <article data-reveal className="flex items-start gap-5 overflow-hidden rounded-3xl bg-[#fdf0d3] px-6 pt-8 max-sm:flex-col sm:gap-8 sm:px-10 sm:pt-10">
+              <article data-reveal className="al-bajar flex items-start gap-5 overflow-hidden rounded-3xl bg-[#fdf0d3] px-6 pt-8 max-sm:flex-col sm:gap-8 sm:px-10 sm:pt-10">
                 <div className="min-w-0 flex-1 sm:pb-10">
                   <h3 className="font-display text-4xl leading-none tracking-tight text-[#8a4210]">Tu cartel con QR, listo para imprimir</h3>
                   <p className="mt-3 text-base leading-relaxed text-cafe-900/80">
                     Para la vitrina o las mesas. Escanea este: abre una tienda de muestra.
                   </p>
                 </div>
-                <div className="w-56 shrink-0 self-center overflow-hidden rounded-t-2xl shadow-[0_16px_44px_-14px_rgba(43,26,18,0.5)] sm:w-60 sm:self-end">
+                <div className="al-bajar-cartel w-56 shrink-0 self-center overflow-hidden rounded-t-2xl shadow-[0_16px_44px_-14px_rgba(43,26,18,0.5)] sm:w-60 sm:self-end">
                   <PosterDemo />
                 </div>
               </article>
@@ -245,7 +255,7 @@ export default function LandingPage() {
             <h2 data-reveal className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
               Tres pasos, y tu tienda está lista
             </h2>
-            <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-12">
+            <ol className="al-bajar pasos mt-10 grid gap-8 md:grid-cols-3 md:gap-12">
               {STEPS.map((step, index) => (
                 <li key={step.title} data-reveal style={{ '--reveal-delay': `${index * 90}ms` }} className="flex gap-5 md:block">
                   <span className="w-8 shrink-0 font-display text-5xl leading-none text-cafe-700" aria-hidden="true">{index + 1}</span>
@@ -260,7 +270,7 @@ export default function LandingPage() {
         </section>
 
         {/* Cierre: los arcos repiten el del logo */}
-        <section id="contacto" className="scroll-mt-20 overflow-hidden bg-cafe-900 pt-16 text-[#fbf8f4] sm:pt-24">
+        <section id="contacto" className="scroll-mt-20 overflow-clip bg-cafe-900 pt-16 text-[#fbf8f4] sm:pt-24">
           <div className="mx-auto max-w-6xl px-5 text-center sm:px-8">
             <h2 data-reveal className="mx-auto max-w-4xl text-balance font-display text-[3.1rem] leading-[0.98] tracking-tight sm:text-7xl lg:text-[5.5rem]">
               Tu carta merece <span className="italic text-cafe-300 sm:block">su propia dirección</span>
@@ -280,24 +290,37 @@ export default function LandingPage() {
               )}
             </div>
 
-            <div aria-hidden="true" className="mt-24 grid grid-cols-3 items-end gap-3 sm:mt-28 sm:gap-5 lg:grid-cols-5">
+            <div className="al-bajar mt-24 grid grid-cols-3 items-end gap-3 sm:mt-28 sm:gap-5 lg:grid-cols-5">
               {BUSINESS_TYPES.map((type, index) => (
-                <div
+                <Link
                   key={type.id}
+                  to={`/plantillas/${type.id}`}
+                  aria-label={`${type.name}: ver tienda de muestra`}
                   data-reveal
-                  style={{ '--reveal-delay': `${index * 80}ms`, backgroundColor: type.theme.background }}
-                  className={`relative rounded-t-full ${ARCHES[index]}`}
+                  style={{ '--orden': Math.abs(index - 2), backgroundColor: type.theme.background }}
+                  className={`al-bajar-arco group relative rounded-t-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:!outline-[#fbf8f4] ${ARCHES[index]}`}
                 >
-                  <img
-                    src={`/inicio/3d-${type.id}.webp`}
-                    alt=""
-                    width="560"
-                    height="560"
-                    loading="lazy"
-                    style={{ animationDelay: `${index * -1.3}s` }}
-                    className="flota absolute -left-[26%] top-0 h-auto w-[152%] max-w-none"
-                  />
-                </div>
+                  <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-5 group-hover:scale-110 group-focus-visible:-translate-y-5 group-active:scale-90 motion-reduce:transition-none">
+                    <img
+                      src={`/inicio/3d-${type.id}.webp`}
+                      alt=""
+                      width="560"
+                      height="560"
+                      loading="lazy"
+                      style={{ '--fase': `${index * -1.3}s` }}
+                      className="flota absolute -left-[26%] top-0 h-auto w-[152%] max-w-none"
+                    />
+                  </span>
+                  <span
+                    style={{ backgroundColor: type.theme.primary, fontFamily: getIdentidad(type.id).font }}
+                    className="al-bajar-nombre absolute inset-x-1 bottom-2 mx-auto h-8 max-w-[10.5rem] overflow-hidden rounded-full text-[0.8rem] text-white sm:bottom-4 sm:h-11 sm:text-lg"
+                  >
+                    <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">
+                      <span className="grid h-8 place-items-center sm:h-11">{type.name}</span>
+                      <span className="grid h-8 place-items-center sm:h-11">Ver tienda</span>
+                    </span>
+                  </span>
+                </Link>
               ))}
             </div>
           </div>
