@@ -150,52 +150,48 @@ export default function AdminVenuePage() {
   return (
     <div className="min-h-screen bg-[#fbf8f4] text-cafe-900">
       <header className="border-b border-cafe-900/10 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              to="/admin"
-              className="inline-flex min-h-[44px] items-center rounded-full border border-cafe-900/20 px-4 text-sm font-medium hover:bg-cafe-50"
+        <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3 sm:px-8 sm:py-4">
+          <Link
+            to="/admin"
+            className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-cafe-900/20 text-sm font-medium hover:bg-cafe-50 sm:px-4"
+          >
+            <span aria-hidden="true">←</span>
+            <span className="max-sm:sr-only">Mis negocios</span>
+          </Link>
+          <div className="min-w-0 flex-1 sm:flex sm:flex-wrap sm:items-center sm:gap-x-2">
+            <h1 className="truncate text-lg font-semibold leading-tight sm:text-xl">{venue.name}</h1>
+            <span
+              className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                venue.isPublished
+                  ? 'bg-emerald-100 text-emerald-900'
+                  : 'bg-amber-100 text-amber-900'
+              }`}
             >
-              ← Mis negocios
-            </Link>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="break-words text-xl font-semibold leading-tight">{venue.name}</h1>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                    venue.isPublished
-                      ? 'bg-emerald-100 text-emerald-900'
-                      : 'bg-amber-100 text-amber-900'
-                  }`}
-                >
-                  {venue.isPublished ? 'Publicada' : 'Borrador'}
-                </span>
-              </div>
-              <p className="break-all text-sm text-cafe-900/75">
-                /c/{venue.slug} · {isOwner ? 'Propietario' : 'Editor'}
-              </p>
-            </div>
+              {venue.isPublished ? 'Publicada' : 'Borrador'}
+            </span>
+            <p className="hidden w-full truncate text-sm text-cafe-900/75 sm:block">
+              /c/{venue.slug} · {isOwner ? 'Propietario' : 'Editor'}
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to={`/admin/${venue.slug}/preview`}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-cafe-700/40 px-5 text-sm font-semibold text-cafe-700 transition hover:bg-cafe-50"
-            >
-              Vista previa
-            </Link>
-            <button
-              type="button"
-              data-leaves
-              onClick={signOut}
-              className="min-h-[44px] rounded-full border border-cafe-900/20 px-5 text-sm font-medium hover:bg-cafe-50"
-            >
-              Salir
-            </button>
-          </div>
+          <Link
+            to={`/admin/${venue.slug}/preview`}
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-cafe-700/40 px-4 text-sm font-semibold text-cafe-700 transition hover:bg-cafe-50 sm:px-5"
+          >
+            Vista previa
+          </Link>
+          {/* En celular se cierra sesión desde Mis negocios. */}
+          <button
+            type="button"
+            data-leaves
+            onClick={signOut}
+            className="hidden min-h-[44px] shrink-0 rounded-full border border-cafe-900/20 px-5 text-sm font-medium hover:bg-cafe-50 sm:block"
+          >
+            Salir
+          </button>
         </div>
 
-        <nav className="mx-auto flex max-w-5xl flex-wrap gap-1.5 px-5 pb-4 sm:px-8" aria-label="Secciones de edición">
+        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:gap-1.5 sm:px-8 sm:pb-4" aria-label="Secciones de edición">
           {TABS.map((tab) => {
             const selected = activeTab === tab.id
             return (
@@ -203,8 +199,11 @@ export default function AdminVenuePage() {
                 key={tab.id}
                 type="button"
                 aria-current={selected ? 'page' : undefined}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[44px] rounded-full px-4 text-sm font-medium transition ${
+                onClick={(event) => {
+                  setActiveTab(tab.id)
+                  event.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' })
+                }}
+                className={`min-h-[44px] shrink-0 rounded-full px-3 sm:px-4 text-sm font-medium transition ${
                   selected
                     ? 'bg-cafe-900 text-white'
                     : 'text-cafe-900/80 hover:bg-cafe-50'
@@ -217,7 +216,7 @@ export default function AdminVenuePage() {
         </nav>
       </header>
 
-      <main className="entra mx-auto max-w-5xl px-5 py-8 sm:px-8">
+      <main className="entra mx-auto max-w-5xl px-5 py-5 sm:px-8 sm:py-8">
         {state.outdated && (
           <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 p-4 text-sm text-amber-950">
             <p>Tu cambio se guardó, pero sin conexión esta pantalla sigue mostrando los datos anteriores.</p>

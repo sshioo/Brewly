@@ -150,7 +150,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
           ref={dialogRef}
           aria-labelledby="cat-title"
           onClose={() => setDraft(null)}
-          className="m-0 mt-auto max-h-[94dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white text-cafe-900 backdrop:bg-black/55 sm:m-auto sm:max-w-md sm:rounded-3xl"
+          className="m-0 !mt-auto max-h-[94dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white text-cafe-900 backdrop:bg-black/55 sm:!m-auto sm:max-w-md sm:rounded-3xl"
         >
           <form onSubmit={handleSubmit} className="space-y-4 p-5 sm:p-7">
             <h2 id="cat-title" className="text-lg font-semibold">{draft.id ? 'Editar categoría' : 'Nueva categoría'}</h2>

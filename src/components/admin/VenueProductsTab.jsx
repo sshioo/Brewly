@@ -8,6 +8,7 @@ import {
   normalizeTheme,
   parsePriceToCents,
 } from '../../lib/format'
+import { useUnsavedWarning } from '../../lib/useUnsavedWarning'
 import {
   createProduct,
   deleteProduct,
@@ -19,6 +20,9 @@ import FoodArt from '../store/FoodArt'
 import ImageUploadField from './ImageUploadField'
 import RowActions from './RowActions'
 import Switch from './Switch'
+
+const LABEL = 'block text-sm font-medium'
+const FIELD = 'mt-1 w-full rounded-xl border border-cafe-900/20 bg-white px-3.5 py-2.5 text-base focus:border-cafe-700 focus:outline-none focus:ring-2 focus:ring-cafe-700/20'
 
 let nextFormKey = 1
 
@@ -41,6 +45,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
   const products = useMemo(() => venue.products ?? [], [venue.products])
   const [filterCategoryId, setFilterCategoryId] = useState('all')
   const [draft, setDraft] = useState(null)
+  const [original, setOriginal] = useState(null)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState({ type: '', message: '' })
   const dialogRef = useRef(null)
@@ -49,9 +54,14 @@ export default function VenueProductsTab({ venue, onSaved }) {
   const artStyle = { backgroundColor: `color-mix(in srgb, ${theme.accent} 32%, white)` }
   const soldOutCount = products.filter((item) => !item.isAvailable).length
   const isEditing = Boolean(draft)
+  const isDirty = isEditing && Object.keys(original).some((key) => draft[key] !== original[key])
+  useUnsavedWarning(isDirty)
 
   useEffect(() => {
-    if (isEditing) dialogRef.current?.showModal()
+    if (!isEditing) return
+    dialogRef.current.showModal()
+    // Sin esto el foco cae en la X; en un campo abriría el teclado del celular.
+    dialogRef.current.querySelector('h2').focus()
   }, [isEditing])
 
   const visibleProducts = useMemo(() => {
@@ -59,15 +69,28 @@ export default function VenueProductsTab({ venue, onSaved }) {
     return products.filter((item) => item.categoryId === filterCategoryId)
   }, [products, filterCategoryId])
 
-  function openCreate() {
-    const defaultCategoryId =
-      filterCategoryId !== 'all' ? filterCategoryId : categories[0]?.id ?? ''
-    setDraft(buildEmptyDraft(defaultCategoryId))
+  function openDraft(next) {
+    setDraft(next)
+    setOriginal(next)
     setStatus({ type: '', message: '' })
   }
 
+  function confirmDiscard() {
+    return !isDirty || window.confirm('Tienes cambios sin guardar en este producto. ¿Cerrar y perderlos?')
+  }
+
+  function requestClose() {
+    if (confirmDiscard()) dialogRef.current?.close()
+  }
+
+  function openCreate() {
+    const defaultCategoryId =
+      filterCategoryId !== 'all' ? filterCategoryId : categories[0]?.id ?? ''
+    openDraft(buildEmptyDraft(defaultCategoryId))
+  }
+
   function openEdit(product) {
-    setDraft({
+    openDraft({
       formKey: nextFormKey++,
       id: product.id,
       categoryId: product.categoryId,
@@ -75,10 +98,10 @@ export default function VenueProductsTab({ venue, onSaved }) {
       description: product.description ?? '',
       priceInput: formatCentsToInput(product.priceCents),
       imagePath: product.imagePath ?? '',
-      imageAlt: product.imageAlt ?? product.name,
+      // Si solo repite el nombre se deja vacío, para que siga al nombre cuando cambie.
+      imageAlt: product.imageAlt === product.name ? '' : product.imageAlt ?? '',
       isAvailable: product.isAvailable,
     })
-    setStatus({ type: '', message: '' })
   }
 
   // Una subida lenta puede terminar cuando ya se abrió otro producto: solo afecta a su formulario.
@@ -243,98 +266,88 @@ export default function VenueProductsTab({ venue, onSaved }) {
           ref={dialogRef}
           aria-labelledby="prod-title"
           onClose={(event) => event.target === event.currentTarget && setDraft(null)}
-          className="m-0 mt-auto max-h-[94dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white text-cafe-900 backdrop:bg-black/55 sm:m-auto sm:max-w-xl sm:rounded-3xl"
+          onCancel={(event) => event.target === event.currentTarget && !confirmDiscard() && event.preventDefault()}
+          className="m-0 !mt-auto max-h-[94dvh] w-full max-w-none overflow-hidden rounded-t-3xl bg-white text-cafe-900 backdrop:bg-black/55 sm:!m-auto sm:max-w-xl sm:rounded-3xl"
         >
-        <form onSubmit={handleSubmit} className="p-5 sm:p-7">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="prod-title" className="text-lg font-semibold text-cafe-900">
-              {draft.id ? 'Editar producto' : 'Nuevo producto'}
-            </h2>
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              className="min-h-[44px] px-2 text-sm font-medium text-cafe-900/75 hover:text-cafe-900"
-            >
-              Cerrar
-            </button>
-          </div>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="prod-name" className="block text-sm font-medium text-cafe-900">
-                Nombre
-              </label>
-              <input
-                id="prod-name"
-                type="text"
-                required
-                value={draft.name}
-                onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
-                className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="prod-category" className="block text-sm font-medium text-cafe-900">
-                Categoría
-              </label>
-              <select
-                id="prod-category"
-                required
-                value={draft.categoryId}
-                onChange={(event) => setDraft((prev) => ({ ...prev, categoryId: event.target.value }))}
-                className="mt-1 w-full rounded-xl border border-cafe-900/20 bg-white px-3.5 py-2.5 text-sm"
+          <form onSubmit={handleSubmit} className="flex max-h-[94dvh] flex-col">
+            <div className="flex items-center justify-between gap-4 px-5 pb-2 pt-4 sm:px-7 sm:pt-6">
+              <h2 id="prod-title" tabIndex={-1} className="font-display text-3xl leading-none tracking-tight outline-none">
+                {draft.id ? 'Editar producto' : 'Nuevo producto'}
+              </h2>
+              <button
+                type="button"
+                onClick={requestClose}
+                aria-label="Cerrar"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-2xl leading-none hover:bg-cafe-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cafe-900"
               >
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
+                ×
+              </button>
             </div>
 
-            <div>
-              <label htmlFor="prod-price" className="block text-sm font-medium text-cafe-900">
-                Precio ({venue.currency})
-              </label>
-              <input
-                id="prod-price"
-                type="text"
-                inputMode="decimal"
-                required
-                value={draft.priceInput}
-                onChange={(event) => setDraft((prev) => ({ ...prev, priceInput: event.target.value }))}
-                placeholder="8.50"
-                className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm"
-              />
-            </div>
-
-            <div className="flex items-end pb-2">
-              <label className="flex items-center gap-2 text-sm font-medium text-cafe-900">
+            <div className="relative min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5 pt-2 sm:px-7">
+              <label className={LABEL}>
+                Nombre
                 <input
-                  type="checkbox"
-                  checked={draft.isAvailable}
-                  onChange={(event) => setDraft((prev) => ({ ...prev, isAvailable: event.target.checked }))}
-                  className="rounded border-cafe-900/30 text-cafe-700 focus:ring-cafe-700"
+                  id="prod-name"
+                  type="text"
+                  required
+                  value={draft.name}
+                  onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
+                  className={FIELD}
                 />
-                Disponible en la carta pública
               </label>
-            </div>
 
-            <div className="sm:col-span-2">
-              <label htmlFor="prod-desc" className="block text-sm font-medium text-cafe-900">
+              <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3">
+                <label className={LABEL}>
+                  Precio ({venue.currency})
+                  <input
+                    id="prod-price"
+                    type="text"
+                    inputMode="decimal"
+                    required
+                    value={draft.priceInput}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, priceInput: event.target.value }))}
+                    placeholder="8.50"
+                    className={FIELD}
+                  />
+                </label>
+                <label className={LABEL}>
+                  Categoría
+                  <select
+                    id="prod-category"
+                    required
+                    value={draft.categoryId}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, categoryId: event.target.value }))}
+                    className={FIELD}
+                  >
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <Switch
+                checked={draft.isAvailable}
+                label="Disponible en la carta"
+                onChange={() => setDraft((prev) => ({ ...prev, isAvailable: !prev.isAvailable }))}
+              >
+                {draft.isAvailable ? 'Disponible' : 'Agotado'}
+              </Switch>
+
+              <label className={LABEL}>
                 Descripción (opcional)
+                <textarea
+                  id="prod-desc"
+                  rows={2}
+                  value={draft.description}
+                  onChange={(event) => setDraft((prev) => ({ ...prev, description: event.target.value }))}
+                  className={FIELD}
+                />
               </label>
-              <textarea
-                id="prod-desc"
-                rows={2}
-                value={draft.description}
-                onChange={(event) => setDraft((prev) => ({ ...prev, description: event.target.value }))}
-                className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm"
-              />
-            </div>
 
-            <div className="sm:col-span-2">
               <ImageUploadField
                 key={draft.formKey}
                 label="Foto del producto"
@@ -354,45 +367,47 @@ export default function VenueProductsTab({ venue, onSaved }) {
                   </>
                 }
               />
+
+              {draft.imagePath && (
+                <label className={LABEL}>
+                  ¿Qué se ve en la foto? (opcional)
+                  <input
+                    id="prod-alt"
+                    type="text"
+                    value={draft.imageAlt}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, imageAlt: event.target.value }))}
+                    placeholder="Ej. Taza de cappuccino con espuma"
+                    className={FIELD}
+                  />
+                  <span className="mt-1 block font-normal text-cafe-900/75">Se lo lee el celular a quien no puede verla.</span>
+                </label>
+              )}
             </div>
 
-            <div className="sm:col-span-2">
-              <label htmlFor="prod-alt" className="block text-sm font-medium text-cafe-900">
-                Texto alternativo de la imagen (accesibilidad)
-              </label>
-              <input
-                id="prod-alt"
-                type="text"
-                value={draft.imageAlt}
-                onChange={(event) => setDraft((prev) => ({ ...prev, imageAlt: event.target.value }))}
-                placeholder="Ej. Taza de cappuccino con espuma"
-                className="mt-1 w-full rounded-xl border border-cafe-900/20 px-3.5 py-2.5 text-sm"
-              />
+            <div className="border-t border-cafe-900/10 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-7">
+              {status.type === 'error' && (
+                <p role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                  {status.message}
+                </p>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={busy || draft.uploading}
+                  className="min-h-[48px] flex-1 rounded-full bg-cafe-700 px-4 sm:px-6 text-base font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60 sm:flex-none"
+                >
+                  {draft.uploading ? 'Subiendo foto...' : busy ? 'Guardando...' : draft.id ? 'Guardar cambios' : 'Crear producto'}
+                </button>
+                <button
+                  type="button"
+                  onClick={requestClose}
+                  className="min-h-[48px] rounded-full border border-cafe-900/20 px-5 text-sm font-medium hover:bg-cafe-50"
+                >
+                  Cancelar
+                </button>
+              </div>
             </div>
-          </div>
-
-          {status.type === 'error' && (
-            <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
-              {status.message}
-            </p>
-          )}
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={busy || draft.uploading}
-              className="min-h-[44px] rounded-full bg-cafe-700 px-6 text-sm font-semibold text-white transition hover:bg-cafe-900 disabled:opacity-60"
-            >
-              {draft.uploading ? 'Subiendo foto...' : busy ? 'Guardando...' : draft.id ? 'Guardar cambios' : 'Crear producto'}
-            </button>
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              className="min-h-[44px] rounded-full border border-cafe-900/20 px-5 text-sm font-medium text-cafe-900/75"
-            >
-              Cancelar
-            </button>
-          </div>
-        </form>
+          </form>
         </dialog>
       )}
 
