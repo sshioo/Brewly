@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BrandLogo from '../components/BrandLogo'
 import LogoLoader from '../components/LogoLoader'
 import CreateVenueForm from '../components/admin/CreateVenueForm'
 import VenueCard from '../components/admin/VenueCard'
@@ -57,17 +58,16 @@ export default function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-[#fbf8f4] text-cafe-900">
       <header className="border-b border-cafe-900/10 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <Link to="/" className="flex items-center gap-3 text-lg font-semibold">
-            <img src="/logo-brewly.png" alt="" className="h-12 w-12" />
-            Brewly
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-5 py-4 sm:px-8">
+          <Link to="/" className="inline-flex min-h-[44px] items-center">
+            <BrandLogo />
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-cafe-900/70 sm:inline">{user.email}</span>
             <button
               type="button"
               onClick={signOut}
-              className="rounded-full border border-cafe-900/15 min-h-[44px] px-5 text-sm font-medium text-cafe-900 transition hover:bg-cafe-50"
+              className="rounded-full border border-cafe-900/15 min-h-[44px] px-4 text-sm font-medium text-cafe-900 transition hover:bg-cafe-50 sm:px-5"
             >
               Cerrar sesión
             </button>

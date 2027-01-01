@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BrandLogo from '../components/BrandLogo'
 import Phone from '../components/landing/Phone'
 import PosterDemo from '../components/landing/PosterDemo'
 import RubroCard from '../components/store/RubroCard'
@@ -22,19 +23,6 @@ const SECTIONS = [
   ['#como-funciona', 'Cómo funciona'],
   ['#contacto', 'Contacto'],
 ]
-
-// Si no hay ancho para el nombre, el recorte deja solo el símbolo.
-function BrandLogo() {
-  return (
-    <img
-      src="/logo-brewly-horizontal.png"
-      alt="Brewly"
-      width="556"
-      height="142"
-      className="h-9 w-auto object-cover object-left max-[389px]:w-9 sm:h-11"
-    />
-  )
-}
 
 function PrimaryCta({ className = 'cta-primary' }) {
   return (
@@ -66,7 +54,8 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 transition-colors duration-500" style={{ backgroundColor: business.theme.background }}>
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3 sm:px-8 sm:py-4">
           <Link to="/" className="inline-flex min-h-[44px] shrink-0 items-center">
-            <BrandLogo />
+            {/* Si no hay ancho para el nombre, el recorte deja solo el símbolo. */}
+            <BrandLogo className="object-cover object-left max-[389px]:w-9" />
           </Link>
 
           <nav aria-label="Navegación principal" className="ml-8 hidden items-center gap-8 text-[15px] font-medium lg:flex">
@@ -307,7 +296,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-cafe-900/10 bg-[#fbf8f4]">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-9 text-[13px] text-cafe-900/70 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <BrandLogo />
+          <BrandLogo className="self-start" />
           <nav aria-label="Enlaces del pie" className="flex flex-wrap items-center gap-x-6">
             <a href="#plataforma" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Qué incluye</a>
             <a href="#como-funciona" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Cómo funciona</a>

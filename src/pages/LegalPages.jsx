@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import BrandLogo from '../components/BrandLogo'
 import { contactEmail, legalName } from '../lib/contact'
 
 const UPDATED = '31 de diciembre de 2026'
@@ -78,9 +79,8 @@ function LegalPage({ title, sections, other }) {
   return (
     <div className="landing min-h-screen bg-[#fbf8f4] text-cafe-900">
       <header className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-        <Link to="/" className="inline-flex min-h-[44px] items-center gap-1">
-          <img src="/logo-brewly.png" alt="" className="h-12 w-12" />
-          <span className="font-display text-2xl">Brewly</span>
+        <Link to="/" className="inline-flex min-h-[44px] items-center">
+          <BrandLogo />
         </Link>
         <Link to={other.to} className="inline-flex min-h-[44px] items-center text-sm font-medium underline underline-offset-4">{other.label}</Link>
       </header>
