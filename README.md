@@ -39,7 +39,7 @@ Empiezas con un diseño hecho para tu rubro y lo haces tuyo. La tienda cambia fr
 
 - **Colores:** combinaciones listas, o los tuyos.
 - **Carta:** en lista, en vitrina o como un menú impreso.
-- **Imágenes:** tu logo y tus fotos. Si un producto aún no tiene foto, lleva un dibujo.
+- **Imágenes:** tu logo y tus fotos, directo del celular: si pesan mucho, se achican solas. Si un producto aún no tiene foto, lleva un dibujo.
 - **Sin apuros:** nadie ve los cambios hasta que los guardas.
 
 ## Tu carta, siempre al día
@@ -51,7 +51,7 @@ Un panel sencillo, pensado para quien atiende un negocio y no tiene tiempo que p
 - **¿Se acabó algo?** Apágalo con un toque y deja de aparecer en tu carta.
 - **¿Subió un precio?** Cámbialo en el momento.
 - **¿Aún no está lista?** Mira la vista previa y publícala cuando te guste.
-- **¿Cerraste sin guardar?** Te avisa antes de perder lo que cambiaste en tu perfil o tu diseño.
+- **¿Cerraste sin guardar?** Te avisa antes de perder lo que cambiaste en tu perfil, tu diseño o un producto.
 
 ## Tu cartel con QR, listo para imprimir
 
