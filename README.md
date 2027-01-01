@@ -35,7 +35,7 @@ Escanean tu QR o abren tu enlace. Sin descargar nada y sin crear una cuenta.
 
 Empiezas con un diseño hecho para tu rubro y lo haces tuyo. La tienda cambia frente a ti mientras eliges.
 
-![Panel de diseño con combinaciones de colores y la tienda en vivo al lado](docs/imagenes/elige-tus-colores.png)
+![Panel de diseño con combinaciones de colores y la tienda en vivo al lado](docs/imagenes/elige-tu-color.png)
 
 - **Colores:** combinaciones listas, o los tuyos.
 - **Carta:** en lista, en vitrina o como un menú impreso.
@@ -46,7 +46,7 @@ Empiezas con un diseño hecho para tu rubro y lo haces tuyo. La tienda cambia fr
 
 Un panel sencillo, pensado para quien atiende un negocio y no tiene tiempo que perder.
 
-![Panel de productos con precios y un interruptor para marcar lo agotado](docs/imagenes/panel-productos.png)
+![Panel de productos con precios y un interruptor para marcar lo agotado](docs/imagenes/cambia-un-precio.png)
 
 - **¿Se acabó algo?** Apágalo con un toque y deja de aparecer en tu carta.
 - **¿Subió un precio?** Cámbialo en el momento.
