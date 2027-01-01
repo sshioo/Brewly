@@ -47,6 +47,8 @@ function ReviewCard({ review, onDone }) {
     )],
     ['WhatsApp', whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer" className={LINK_CLASS}>{review.phone}</a> : review.phone],
     ['Correo', review.email],
+    ['Instagram', review.instagram || 'No puso'],
+    ['Otra web', review.website || 'No puso'],
     ['Registro', new Date(review.created_at).toLocaleDateString('es-PE', { dateStyle: 'long' })],
   ]
 

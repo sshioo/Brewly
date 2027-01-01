@@ -104,11 +104,12 @@ export default function VenueProfileTab({ venue, onSaved, onDirtyChange }) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <Section title="Tu negocio" hint="Es lo primero que se lee en tu tienda y en tu cartel.">
         <div className="space-y-4">
-          {textField('name', 'Nombre del negocio', { id: 'venue-name', required: true })}
+          {textField('name', 'Nombre del negocio', { id: 'venue-name', required: true, maxLength: 80 })}
           <label className="block text-sm font-medium">
             Descripción breve
             <textarea
               rows={2}
+              maxLength={300}
               value={form.description}
               onChange={(event) => updateField('description', event.target.value)}
               placeholder="Ej. Helados artesanales, jugos naturales o cocina casera."
@@ -131,7 +132,7 @@ export default function VenueProfileTab({ venue, onSaved, onDirtyChange }) {
       <Section title="Contacto" hint="Lo que dejes vacío no aparece en tu tienda.">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            {textField('phone', 'WhatsApp', { id: 'venue-phone', type: 'tel', placeholder: '+51 999 999 999', 'aria-describedby': 'venue-phone-hint' })}
+            {textField('phone', 'WhatsApp', { id: 'venue-phone', type: 'tel', maxLength: 30, placeholder: '+51 999 999 999', 'aria-describedby': 'venue-phone-hint' })}
             <p id="venue-phone-hint" className={`mt-1.5 text-sm ${receivesOrders ? 'text-emerald-800' : 'text-amber-800'}`}>
               {receivesOrders
                 ? 'Aquí te llegarán los pedidos.'
@@ -139,11 +140,11 @@ export default function VenueProfileTab({ venue, onSaved, onDirtyChange }) {
             </p>
           </div>
           <div className="sm:col-span-2">
-            {textField('address', 'Dirección y referencia', { placeholder: 'Ej. Av. Grau 120, frente a la plaza' })}
+            {textField('address', 'Dirección y referencia', { maxLength: 300, placeholder: 'Ej. Av. Grau 120, frente a la plaza' })}
           </div>
-          {textField('instagram', 'Instagram', { placeholder: '@tunegocio' })}
-          {textField('email', 'Correo público', { type: 'email' })}
-          <div className="sm:col-span-2">{textField('website', 'Otra página web', { placeholder: 'https://...' })}</div>
+          {textField('instagram', 'Instagram', { maxLength: 200, placeholder: '@tunegocio' })}
+          {textField('email', 'Correo público', { type: 'email', maxLength: 254 })}
+          <div className="sm:col-span-2">{textField('website', 'Otra página web', { maxLength: 300, placeholder: 'https://...' })}</div>
         </div>
       </Section>
 

@@ -1,0 +1,5 @@
+# El panel muestra la tienda en un marco propio; ninguna otra web puede meter Brewly en uno.
+/*
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

@@ -159,6 +159,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
               <input
                 type="text"
                 required
+                maxLength={80}
                 value={draft.name}
                 onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
                 placeholder="Ej. Bebidas calientes"
@@ -169,6 +170,7 @@ export default function VenueCategoriesTab({ venue, onSaved }) {
               Descripción (opcional)
               <input
                 type="text"
+                maxLength={300}
                 value={draft.description}
                 onChange={(event) => setDraft((prev) => ({ ...prev, description: event.target.value }))}
                 placeholder="Ej. Preparadas al momento"

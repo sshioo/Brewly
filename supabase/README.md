@@ -9,6 +9,7 @@ En un proyecto de Supabase (local con `supabase start` o en la nube):
    - `20261228000002_storage_media.sql`
    - `20261231000001_create_my_venue.sql`
    - `20261231000002_review_identity_changes.sql`
+   - `20270101000001_usage_limits.sql`
 2. Opcional para desarrollo, ejecuta `supabase/seed.sql` (crea dos locales ficticios `cafe-sol` publicado y `cafe-luna` borrador).
 
 ## 2. Probar aislamiento RLS con dos locales ficticios
@@ -22,7 +23,9 @@ El script corre dentro de `BEGIN ... ROLLBACK` y verifica:
 - Un `editor` puede editar perfil/carta pero **no puede cambiar `slug`, `is_published`, eliminar el local ni gestionar membresías**.
 - `storage.objects` bloquea subidas en la carpeta `<venue_id>` de otro local.
 
-`supabase/tests/review_identity.sql` comprueba, también sin dejar registros, que un negocio aprobado vuelve a revisión si cambia de nombre, enlace o teléfono.
+`supabase/tests/review_identity.sql` comprueba, también sin dejar registros, que un negocio aprobado vuelve a revisión si cambia de nombre, enlace, teléfono, Instagram o web.
+
+`supabase/tests/usage_limits.sql` comprueba los límites por negocio: 40 categorías, 300 productos, 400 fotos y el largo de los textos. También que un dueño no pueda soltar su negocio para crear otro. Borrar un negocio o cambiar sus miembros se hace desde el SQL Editor.
 
 ## 3. Crear usuarios y membresías de prueba
 

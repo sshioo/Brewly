@@ -63,6 +63,21 @@ begin
   if (select approved_at from public.list_venue_reviews() where venue_id = v_id) is null then
     raise exception 'FALLA: el equipo debe poder aprobar de nuevo.';
   end if;
+end $$;
+
+-- Un dueño aprobado que cambia su web por otra
+select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-4000-8000-000000000001","role":"authenticated"}', true);
+update public.venues set website = 'https://premio-falso.example' where id = 'cccc1111-0000-4000-8000-000000000001';
+
+select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-4000-8000-000000000002","role":"authenticated"}', true);
+do $$
+declare
+  v_id uuid := 'cccc1111-0000-4000-8000-000000000001';
+begin
+  if not exists (select 1 from public.list_venue_reviews()
+    where venue_id = v_id and approved_at is null and website = 'https://premio-falso.example' and previous_identity like '%Web: ninguna') then
+    raise exception 'FALLA: cambiar la web debe reabrir la revisión y mostrarla al equipo.';
+  end if;
   perform public.review_venue(v_id, false, 'Prueba de rechazo');
 end $$;
 

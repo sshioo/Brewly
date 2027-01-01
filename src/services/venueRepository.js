@@ -672,6 +672,10 @@ export async function uploadVenueImage(venueId, folder, file) {
     upsert: false,
   })
 
+  // Storage rechaza igual la falta de permiso y el máximo de fotos del negocio.
+  if (/row-level security/i.test(error?.message)) {
+    throw new Error('No se pudo subir la foto: tu negocio llegó al máximo o tu cuenta ya no tiene permiso.')
+  }
   if (error) throw error
   return path
 }

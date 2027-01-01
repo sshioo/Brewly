@@ -83,8 +83,12 @@ begin
   select count(*) into v_count from public.products where venue_id = 'bbbb2222-0000-4000-8000-000000000001';
   if v_count <> 0 then raise exception 'FALLO anon: NO debería ver productos de Luna'; end if;
 
-  select count(*) into v_count from public.venue_memberships;
-  if v_count <> 0 then raise exception 'FALLO anon: NO debería leer venue_memberships'; end if;
+  begin
+    perform 1 from public.venue_memberships;
+    raise exception 'FALLO anon: NO debería leer venue_memberships';
+  exception when insufficient_privilege then
+    null;
+  end;
 
   -- Con permisos mínimos explícitos, anon debe recibir insufficient_privilege en UPDATE
   begin
@@ -225,9 +229,13 @@ begin
   if not v_blocked then raise exception 'FALLO editor Sol: pudo cambiar slug'; end if;
 
   -- NO puede borrar el local ni gestionar membresías
-  delete from public.venues where id = 'aaaa1111-0000-4000-8000-000000000001';
-  get diagnostics v_count = row_count;
-  if v_count <> 0 then raise exception 'FALLO editor Sol: pudo eliminar el local'; end if;
+  v_blocked := false;
+  begin
+    delete from public.venues where id = 'aaaa1111-0000-4000-8000-000000000001';
+  exception when insufficient_privilege then
+    v_blocked := true;
+  end;
+  if not v_blocked then raise exception 'FALLO editor Sol: pudo eliminar el local'; end if;
 
   select count(*) into v_count from public.venue_memberships where venue_id = 'aaaa1111-0000-4000-8000-000000000001';
   if v_count <> 1 then raise exception 'FALLO editor Sol: solo debería ver su propia membresía (actual: %)', v_count; end if;

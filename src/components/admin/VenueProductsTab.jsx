@@ -291,6 +291,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
                   id="prod-name"
                   type="text"
                   required
+                  maxLength={120}
                   value={draft.name}
                   onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
                   className={FIELD}
@@ -342,6 +343,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
                 <textarea
                   id="prod-desc"
                   rows={2}
+                  maxLength={500}
                   value={draft.description}
                   onChange={(event) => setDraft((prev) => ({ ...prev, description: event.target.value }))}
                   className={FIELD}
@@ -374,6 +376,7 @@ export default function VenueProductsTab({ venue, onSaved }) {
                   <input
                     id="prod-alt"
                     type="text"
+                    maxLength={200}
                     value={draft.imageAlt}
                     onChange={(event) => setDraft((prev) => ({ ...prev, imageAlt: event.target.value }))}
                     placeholder="Ej. Taza de cappuccino con espuma"

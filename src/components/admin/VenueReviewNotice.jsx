@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getPendingReview } from '../../services/venueRepository'
 
 export default function VenueReviewNotice({ venue }) {
-  const { id, name, phone, isPublished } = venue
+  const { id, name, phone, instagram, website, isPublished } = venue
   const [review, setReview] = useState(null)
 
   useEffect(() => {
@@ -12,8 +12,8 @@ export default function VenueReviewNotice({ venue }) {
     return () => {
       active = false
     }
-    // Cambiar el nombre o el teléfono puede reabrir la revisión.
-  }, [id, name, phone, isPublished])
+    // Cambiar cualquiera de estos datos puede reabrir la revisión.
+  }, [id, name, phone, instagram, website, isPublished])
 
   if (!review) return null
   if (review.reason) {
@@ -26,8 +26,8 @@ export default function VenueReviewNotice({ venue }) {
   if (isPublished) {
     return (
       <p role="status" className="mb-6 rounded-2xl bg-amber-100 p-4 text-sm text-amber-950">
-        <strong>Estamos revisando tus datos nuevos.</strong> Cambiaste el nombre o el WhatsApp. Tu tienda sigue visible
-        mientras tanto.
+        <strong>Estamos revisando tus datos nuevos.</strong> Cambiaste el nombre, el WhatsApp, el Instagram o la web.
+        Tu tienda sigue visible mientras tanto.
       </p>
     )
   }
