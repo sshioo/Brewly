@@ -77,6 +77,6 @@ Se arma solo, con los colores, la letra y las fotos de tu tienda.
 2. **Pones tu carta.** Cambias los productos de muestra por los tuyos, con precios y fotos.
 3. **La revisas y la publicas.** Compartes tu enlace y tu QR, y empiezas a recibir pedidos.
 
-![Tu carta merece su propia dirección](docs/imagenes/cierre.png)
+![Tu carta merece su propia dirección, con los cinco tipos de negocio en 3D](docs/imagenes/tu-propia-direccion.png)
 
 <p align="center"><sub>Los negocios, productos y precios de las imágenes son ejemplos.</sub></p>
