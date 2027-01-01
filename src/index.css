@@ -22,6 +22,14 @@
 
 @layer components {
   .flota { translate: 0 -21%; }
+  .portada-arco {
+    border-radius: 50% 50% 0 0 / min(50vw, 17rem);
+    background-image: radial-gradient(circle at 50% 9rem, rgb(255 255 255 / 0.34), transparent 15rem);
+  }
+  /* En celular cada tarjeta se detiene cuando ya se vio entera y la siguiente la cubre. */
+  @media (max-width: 639px) and (min-height: 600px) {
+    .apila > * { position: sticky; top: min(5.25rem, 100svh - 40.5rem); min-height: 39rem; box-shadow: 0 -14px 30px -18px rgb(43 26 18 / 0.35); }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .scene-in { animation: scene-in 700ms cubic-bezier(0.16, 1, 0.3, 1); }
     /* Lo que aparece dentro (página, pestaña o lista ya cargada) entra suave; el logo de carga no se reinicia. */
@@ -216,6 +224,14 @@
     .al-bajar-tarjeta:nth-child(3n + 1) { --lado: var(--paso); }
     .al-bajar-tarjeta:nth-child(3n) { --lado: calc(var(--paso) * -1); }
     .al-bajar-tarjeta:nth-child(n + 4) { --fila: 1; }
+  }
+}
+
+/* En celular y tableta, el botón de la barra aparece cuando el de la portada ya no se ve. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .cabecera-cta { animation: cabecera linear both; animation-timeline: scroll(root); animation-range: 55svh 75svh; }
+    @keyframes cabecera { from { opacity: 0; visibility: hidden; translate: 0 -0.5rem; } }
   }
 }
 
