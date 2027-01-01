@@ -9,7 +9,7 @@ En un proyecto de Supabase (local con `supabase start` o en la nube):
    - `20261228000002_storage_media.sql`
    - `20261231000001_create_my_venue.sql`
    - `20261231000002_review_identity_changes.sql`
-2. Opcional para desarrollo, ejecuta `supabase/seed.sql` (crea dos locales ficticios `cafe-sol` publicado y `cafe-luna` borrador, además del borrador heredado `mia-piura` sin publicar).
+2. Opcional para desarrollo, ejecuta `supabase/seed.sql` (crea dos locales ficticios `cafe-sol` publicado y `cafe-luna` borrador).
 
 ## 2. Probar aislamiento RLS con dos locales ficticios
 

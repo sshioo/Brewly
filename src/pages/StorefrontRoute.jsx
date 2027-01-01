@@ -32,7 +32,7 @@ export default function StorefrontRoute() {
       if (!active) return
       if (result.status === 'error') return showCopyOrError()
       if (result.status === 'not_found') removeVenueCopy(slug)
-      else if (result.source !== 'demo') saveVenueCopy(slug, result.venue)
+      else saveVenueCopy(slug, result.venue)
       setState(result)
     })
     return () => {
@@ -88,7 +88,7 @@ export default function StorefrontRoute() {
           </button>
         </div>
       )}
-      <StorefrontPage venue={state.venue} demoBanner={state.source === 'demo'} />
+      <StorefrontPage venue={state.venue} />
     </>
   )
 }

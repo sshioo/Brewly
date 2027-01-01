@@ -24,7 +24,7 @@ function readCart(key) {
   }
 }
 
-export default function StorefrontPage({ venue, isPreview = false, showPreviewBar = isPreview, demoBanner = false, backToAdminUrl = null, shareable = true }) {
+export default function StorefrontPage({ venue, isPreview = false, showPreviewBar = isPreview, backToAdminUrl = null, shareable = true }) {
   const [selectedCategoryId, setSelectedCategoryId] = useState('all')
   const [copied, setCopied] = useState(false)
   const cartKey = `brewly:pedido:${venue.id}`
@@ -63,7 +63,7 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
   const whatsappUrl = getWhatsappLink(venue.phone)
   const mapsUrl = getMapsUrl(venue.name, venue.address)
   // Las plantillas de muestra (shareable = false) dejan armar el pedido sin enviarlo.
-  const canOrder = !demoBanner && Boolean(whatsappUrl || !shareable)
+  const canOrder = Boolean(whatsappUrl || !shareable)
   const orderLines = canOrder ? getOrderLines(cart, products) : []
 
   const hasContactDetails = Boolean(
@@ -157,12 +157,6 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
               </Link>
             )}
           </div>
-        </div>
-      )}
-
-      {!isPreview && demoBanner && (
-        <div className="border-b border-cafe-900/10 bg-cafe-50 px-4 py-2 text-center text-xs text-cafe-900/80">
-          Vista de demostración local (sin conexión a Supabase). Los datos no están confirmados para publicación.
         </div>
       )}
 

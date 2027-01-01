@@ -1,8 +1,6 @@
 import { getPlantilla } from '../data/plantillas'
-import { venues as demoVenues } from '../data/venues'
 import { shrinkImage } from '../lib/achicarFoto'
 import {
-  DEFAULT_THEME,
   isExternalUrl,
   joinAddress,
   normalizeOpenHours,
@@ -61,59 +59,6 @@ function ensureClient() {
     throw new Error('Supabase no está configurado. Define VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY.')
   }
   return supabase
-}
-
-function normalizeDemoVenue(rawVenue) {
-  const categoryNames = [...new Set(rawVenue.products.map((item) => item.category))]
-  const categories = categoryNames.map((name, index) => ({
-    id: `demo-cat-${index + 1}`,
-    venueId: rawVenue.id,
-    name,
-    description: '',
-    sortOrder: index + 1,
-    isActive: true,
-  }))
-  const categoryIdByName = new Map(categories.map((cat) => [cat.name, cat.id]))
-
-  const products = rawVenue.products.map((item, index) => ({
-    id: item.id,
-    venueId: rawVenue.id,
-    categoryId: categoryIdByName.get(item.category),
-    categoryName: item.category,
-    name: item.name,
-    description: item.description ?? '',
-    priceCents: Math.round(Number(item.price) * 100),
-    imagePath: item.image ?? null,
-    imageUrl: item.image ?? '',
-    imageAlt: item.imageAlt ?? item.name,
-    isAvailable: true,
-    sortOrder: index + 1,
-  }))
-
-  return {
-    id: rawVenue.id,
-    slug: rawVenue.slug,
-    name: rawVenue.name,
-    description: rawVenue.description ?? '',
-    logoPath: null,
-    logoUrl: '',
-    heroPath: rawVenue.heroImage ?? null,
-    heroUrl: rawVenue.heroImage ?? '',
-    address: rawVenue.location ?? '',
-    phone: '',
-    email: '',
-    instagram: '',
-    website: '',
-    timezone: 'America/Lima',
-    currency: rawVenue.currency ?? 'PEN',
-    locale: rawVenue.locale ?? 'es-PE',
-    openHours: [],
-    theme: DEFAULT_THEME,
-    isPublished: true,
-    role: null,
-    categories,
-    products,
-  }
 }
 
 export function normalizeVenueRecord(row, categories = [], products = [], role = null) {
@@ -201,9 +146,7 @@ export async function getPublicStorefrontBySlug(slug) {
   }
 
   if (!isSupabaseConfigured) {
-    const match = demoVenues.find((item) => item.slug === slug)
-    if (!match) return { status: 'not_found', source: 'demo', venue: null }
-    return { status: 'ok', source: 'demo', venue: normalizeDemoVenue(match) }
+    return { status: 'error', source: 'supabase', venue: null }
   }
 
   try {

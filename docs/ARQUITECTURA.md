@@ -1,7 +1,7 @@
 # Brewly — Arquitectura y plan de producto
 
 > Documento de trabajo para convertir la demo actual en una plataforma que permita a cafeterías sin página web crear y administrar su propia tienda virtual.
-> El primer piloto propuesto es Mia Piura, sujeto a confirmar que el local está activo y quiere participar.
+> El primer piloto está por definir: hace falta un local activo que quiera participar.
 
 ## 1. Producto y objetivo
 
@@ -20,7 +20,7 @@ Una cafetería entrega o carga su contenido, revisa una vista previa y publica u
 - Carta con categorías, productos, precios, descripciones, imágenes y disponibilidad.
 - Panel privado para editar el perfil y la carta.
 - Vista previa y publicación.
-- Ruta estable por slug, por ejemplo `/c/mia-piura`, y QR hacia esa ruta.
+- Ruta estable por slug, por ejemplo `/c/mi-negocio`, y QR hacia esa ruta.
 - Separación de datos y permisos por cafetería desde el inicio.
 
 ### Fuera del primer piloto
@@ -34,7 +34,7 @@ El primer alta puede ser asistida por el equipo de Brewly. Para facilitar la car
 
 ## 2. Estado actual del repositorio
 
-La aplicación actual es una SPA de React 19, Vite 7, Tailwind CSS 3 y React Router 7. Ya tiene una primera tienda pública responsive en `/c/:slug`; `src/data/venues.js` selecciona la configuración del local y `src/data/products.js` conserva productos semilla. La configuración sigue siendo estática: no existe backend, base de datos, autenticación, panel administrativo ni persistencia. La ruta raíz redirige al ejemplo `/c/mia-piura` durante esta iteración.
+La aplicación actual es una SPA de React 19, Vite 7, Tailwind CSS 3 y React Router 7. Ya tiene una primera tienda pública responsive en `/c/:slug`; `src/data/venues.js` selecciona la configuración del local y `src/data/products.js` conserva productos semilla. La configuración sigue siendo estática: no existe backend, base de datos, autenticación, panel administrativo ni persistencia.
 
 La tienda pública ya muestra identidad, hero, filtros por categoría, productos, precios formateados por moneda y acción para copiar el enlace. Los datos heredados son solo una semilla y deben confirmarse con el local antes de publicar. La compilación y el lint aún deben verificarse: la instalación de dependencias no terminó porque el entorno no pudo resolver `registry.npmjs.org`.
 
@@ -157,7 +157,7 @@ El orden entre E2 y E3 puede ajustarse si la validación demuestra que tomar ped
 
 ## 7. Datos necesarios para el piloto
 
-- Confirmar que Mia Piura sigue activa y que acepta participar.
+- Confirmar que el local sigue activo y que acepta participar.
 - Nombre oficial, descripción y logo.
 - Ubicación exacta, mapa, teléfono/WhatsApp, correo y redes.
 - Horarios y días de cierre.
