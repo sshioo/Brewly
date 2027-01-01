@@ -18,7 +18,7 @@ Brewly existe para que cualquier negocio de comida, por pequeño que sea, tenga 
 | Reenvías el menú a cada persona | Compartes tu enlace o tu código QR |
 | Dependes de alguien para cada cambio | Lo editas tú, cuando quieras |
 
-![Restaurante, heladería, juguería, cafetería y panadería, cada una con su letra, sus colores y su ilustración](docs/imagenes/categorias.png)
+![Restaurante, heladería, juguería, cafetería y panadería, cada una con su letra, sus colores y su comida en 3D](docs/imagenes/un-lugar-para-cada-sabor.png)
 
 ## Lo que ven tus clientes
 
