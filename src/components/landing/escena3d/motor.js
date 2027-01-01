@@ -14,11 +14,17 @@ function settle(x) {
 
 // Lanza un error si el equipo no puede mostrar 3D; quien lo llama deja el dibujo.
 export function createEscena(canvas, { still, onLost }) {
+  // En celulares y tabletas: 30 cuadros por segundo, menos nitidez y brillo, y pausa al deslizar la página.
+  const light = window.matchMedia('(pointer: coarse)').matches
+  const minGap = light ? 30 : 0
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
+  // Revisar cada material detiene la página; solo hace falta al programar.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 1.08
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
+  renderer.shadowMap.autoUpdate = !light
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -34,7 +40,7 @@ export function createEscena(canvas, { still, onLost }) {
   const key = new THREE.DirectionalLight('#fff3e0', 2.3)
   key.position.set(-3.5, 6, 5)
   key.castShadow = true
-  key.shadow.mapSize.set(1024, 1024)
+  key.shadow.mapSize.setScalar(light ? 512 : 1024)
   key.shadow.radius = 5
   key.shadow.bias = -0.0006
   key.shadow.normalBias = 0.03
@@ -61,7 +67,10 @@ export function createEscena(canvas, { still, onLost }) {
   let velocity = 0
   let scrolled = 0
   let slow = 0
-  let ratio = Math.min(window.devicePixelRatio, 2)
+  let tired = false
+  let frames = 0
+  let scrolledAt = -Infinity
+  let ratio = Math.min(window.devicePixelRatio, light ? 1.5 : 2)
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
 
   function build(id) {
@@ -73,8 +82,10 @@ export function createEscena(canvas, { still, onLost }) {
       root.add(holder)
       return { holder, ...entry }
     })
+    if (light) root.traverse(({ material }) => [material ?? []].flat().forEach((m) => { if (m.clearcoat) m.clearcoat = 0 }))
+    root.visible = false
     scene.add(root)
-    return { ...model, root, holders }
+    return { ...model, root, holders, ready: false }
   }
 
   function pose(actor, t) {
@@ -120,24 +131,35 @@ export function createEscena(canvas, { still, onLost }) {
         leaving = null
       }
     }
-    if (current && !leaving) {
+    if (current?.ready && !leaving) {
       current.root.visible = true
       current.time += dt
       pose(current, still ? 6.15 : current.time)
     }
+    // Las sombras cuestan otro dibujo completo: en celular se renuevan cada tres cuadros.
+    if (light && frames++ % 3 === 0) renderer.shadowMap.needsUpdate = true
     renderer.render(scene, camera)
   }
 
   const loop = (now) => {
-    // Si el equipo no llega a 30 cuadros por segundo, baja la nitidez antes que la fluidez.
-    slow = now - last > 34 ? slow + 1 : Math.max(0, slow - 1)
-    if (slow > 30 && ratio > 1) {
-      ratio = Math.max(1, ratio - 0.5)
-      renderer.setPixelRatio(ratio)
+    frame = requestAnimationFrame(loop)
+    if (light && now - scrolledAt < 140) {
+      last = now
+      return
+    }
+    if (now - last < minGap) return
+    // Si el equipo no llega a 30 cuadros por segundo (20 en celular), baja la nitidez antes que la fluidez.
+    slow = now - last > (light ? 50 : 34) ? slow + 1 : Math.max(0, slow - 1)
+    if (slow > 30) {
+      if (ratio > 1) {
+        ratio = Math.max(1, ratio - 0.5)
+        renderer.setPixelRatio(ratio)
+      } else tired = light
       slow = 0
     }
     draw(now)
-    frame = requestAnimationFrame(loop)
+    // Si ni así alcanza, se queda quieta después de llegar; al tocarla vuelve a moverse.
+    if (tired && !drag && !leaving && current?.time > 4 && Math.abs(velocity) < 0.35) cancelAnimationFrame(frame)
   }
   function refresh() {
     cancelAnimationFrame(frame)
@@ -168,6 +190,7 @@ export function createEscena(canvas, { still, onLost }) {
   const on = (target, name, handler) => target.addEventListener(name, handler, { signal: listeners.signal })
   on(document, 'visibilitychange', refresh)
   on(canvas, 'webglcontextlost', onLost)
+  if (light) window.addEventListener('scroll', () => { scrolledAt = performance.now() }, { signal: listeners.signal, passive: true })
   if (!still) {
     on(window, 'pointermove', (event) => {
       if (event.pointerType === 'mouse') {
@@ -179,6 +202,7 @@ export function createEscena(canvas, { still, onLost }) {
       canvas.setPointerCapture(event.pointerId)
       drag = { x: event.clientX, at: event.timeStamp, moved: 0 }
       velocity = 0
+      if (tired) refresh()
     })
     on(canvas, 'pointermove', (event) => {
       if (!drag) return
@@ -192,6 +216,7 @@ export function createEscena(canvas, { still, onLost }) {
   }
 
   return {
+    // Devuelve una promesa: se cumple cuando la comida está lista para verse.
     show({ id, theme }) {
       if (leaving) leaving.root.visible = false
       leaving = still ? null : current
@@ -205,6 +230,12 @@ export function createEscena(canvas, { still, onLost }) {
       floor.material.color.set(theme.primary)
       rim.color.set(theme.accent)
       refresh()
+      const actor = current
+      // Preparar los materiales sin esperar evita que la página se trabe.
+      return actor.ready ? Promise.resolve() : renderer.compileAsync(actor.root, camera, scene).then(() => {
+        actor.ready = true
+        if (still && current === actor) refresh()
+      })
     },
     destroy() {
       cancelAnimationFrame(frame)

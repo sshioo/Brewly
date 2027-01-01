@@ -13,12 +13,15 @@ export default function BusinessScene({ business, className = '' }) {
     if (failed) return undefined
     let active = true
     import('./escena3d/motor')
-      .then(({ createEscena }) => {
+      .then(async ({ createEscena }) => {
         if (!active) return
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         escenaRef.current = createEscena(canvasRef.current, { still, onLost: () => setFailed(true) })
-        escenaRef.current.show(businessRef.current)
-        setReady(true)
+        // Una pausa entre las dos partes pesadas deja que la página responda.
+        await new Promise((resolve) => { setTimeout(resolve, 50) })
+        if (!active) return
+        await escenaRef.current.show(businessRef.current)
+        if (active) setReady(true)
       })
       .catch(() => active && setFailed(true))
     return () => {

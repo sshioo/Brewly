@@ -137,18 +137,20 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .al-bajar { view-timeline: --bloque block; }
-    /* Los rubros llegan apilados como una baraja y se reparten; en celular, hacia la derecha. */
-    .al-bajar-baraja { view-timeline: --baraja block, --tarjeta block; }
+    /* Los rubros llegan apilados como una baraja: el mazo espera en el centro de la primera fila y cada fila se reparte al llegar. */
+    .al-bajar-baraja { view-timeline: --baraja block; }
     .al-bajar-tarjeta {
       --paso: calc(100% + 1rem);
-      --lado: calc(var(--i) * -1 * var(--paso));
-      --gira: 4deg;
+      --sube: calc(var(--fila, 0) * -1 * var(--paso));
+      --lado: calc(var(--paso) / 2);
+      --gira: 7deg;
       z-index: calc(9 - var(--i));
+      view-timeline: --tarjeta block;
       animation: al-bajar-reparte ease-in-out both;
       animation-timeline: --baraja;
-      animation-range: cover 12% cover 36%;
+      animation-range: cover calc(8% + var(--fila, 0) * 16%) cover calc(21% + var(--fila, 0) * 17%);
     }
-    .al-bajar-tarjeta:nth-child(odd) { --gira: -3deg; }
+    .al-bajar-tarjeta:nth-child(odd) { --gira: -8deg; }
     .al-bajar-tarjeta img { animation: al-bajar-salta linear both; animation-timeline: --tarjeta; animation-range: cover 12% cover 46%; }
     .al-bajar-sube,
     .al-bajar-mensaje,
@@ -204,18 +206,7 @@
     }
   }
 
-  /* Con varias filas, el mazo espera en el centro de la primera y cada fila se reparte al llegar. */
-  @media (min-width: 640px) {
-    .al-bajar-tarjeta {
-      --sube: calc(var(--fila, 0) * -1 * var(--paso));
-      --lado: calc(var(--paso) / 2);
-      view-timeline: --tarjeta block;
-      animation-range: cover calc(8% + var(--fila, 0) * 16%) cover calc(21% + var(--fila, 0) * 17%);
-    }
-    .al-bajar-tarjeta:nth-child(odd) { --gira: -8deg; }
-    .al-bajar-tarjeta:nth-child(even) { --gira: 7deg; }
-  }
-  @media (min-width: 640px) and (max-width: 1023px) {
+  @media (max-width: 1023px) {
     .al-bajar-tarjeta:nth-child(even) { --lado: calc(var(--paso) / -2); }
     .al-bajar-tarjeta:nth-child(n + 3) { --fila: 1; }
     .al-bajar-tarjeta:nth-child(n + 5) { --fila: 2; }

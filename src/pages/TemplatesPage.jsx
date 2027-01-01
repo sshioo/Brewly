@@ -91,9 +91,9 @@ export default function TemplatesPage() {
         <p className="mt-5 max-w-xl text-lg leading-relaxed text-cafe-900/75">
           Cada plantilla trae diseño, colores, horario y una carta de muestra. Después se cambia todo a gusto del negocio.
         </p>
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {PLANTILLAS.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="max-sm:last:col-span-2">
               <RubroCard
                 id={item.id}
                 name={item.name}

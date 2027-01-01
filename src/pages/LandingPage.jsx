@@ -20,7 +20,14 @@ const STEPS = [
 const ORDER = ['1 x Una bola: S/ 6.00', '2 x Dos bolas: S/ 20.00', '1 x Copa de fresa: S/ 15.00']
 
 // Alto de cada arco del cierre. En celular solo caben los tres del centro.
-const ARCHES = ['hidden h-56 lg:block', 'h-36 sm:h-64 lg:h-[17rem]', 'h-44 sm:h-80', 'h-36 sm:h-64 lg:h-[17rem]', 'hidden h-56 lg:block']
+// En celular van dos arriba y tres abajo; desde 640px, los cinco en fila.
+const ARCHES = [
+  'col-span-3 h-52 rounded-t-[12rem] max-sm:rounded-b-[3rem] sm:h-40 lg:h-56',
+  'col-span-3 h-52 rounded-t-[12rem] max-sm:rounded-b-[3rem] sm:h-48 lg:h-[17rem]',
+  'col-span-2 h-36 rounded-t-full sm:h-56 lg:h-80',
+  'col-span-2 h-40 rounded-t-full sm:h-48 lg:h-[17rem]',
+  'col-span-2 h-36 rounded-t-full sm:h-40 lg:h-56',
+]
 
 const SECTIONS = [
   ['#rubros', 'Para quién'],
@@ -176,14 +183,13 @@ export default function LandingPage() {
             <p data-reveal className="mt-5 max-w-xl text-base leading-relaxed text-cafe-900/70">
               Cada negocio ordena sus productos a su manera y usa sus propios colores.
             </p>
-            {/* En celular se deslizan hacia el lado para no alargar la página. */}
-            <ul className="al-bajar-baraja -mx-5 mt-10 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+            <ul className="al-bajar-baraja mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               {BUSINESS_TYPES.map((type, index) => (
-                <li key={type.id} style={{ '--i': index }} className="al-bajar-tarjeta w-[17rem] shrink-0 snap-start sm:w-auto">
+                <li key={type.id} style={{ '--i': index }} className="al-bajar-tarjeta">
                   <RubroCard id={type.id} name={type.name} detail={type.menuIdeas} theme={type.theme} to={`/plantillas/${type.id}`} />
                 </li>
               ))}
-              <li style={{ '--i': BUSINESS_TYPES.length }} className="al-bajar-tarjeta w-[17rem] shrink-0 snap-start sm:w-auto">
+              <li style={{ '--i': BUSINESS_TYPES.length }} className="al-bajar-tarjeta">
                 <RubroCard
                   id="otro"
                   name="¿Otro rubro?"
@@ -292,7 +298,7 @@ export default function LandingPage() {
               )}
             </div>
 
-            <div className="al-bajar mt-24 grid grid-cols-3 items-end gap-3 sm:mt-28 sm:gap-5 lg:grid-cols-5">
+            <div className="al-bajar mt-24 grid grid-cols-6 items-end gap-x-3 gap-y-16 sm:mt-28 sm:grid-cols-5 sm:[&>*]:col-span-1 lg:gap-x-5">
               {BUSINESS_TYPES.map((type, index) => (
                 <Link
                   key={type.id}
@@ -300,7 +306,7 @@ export default function LandingPage() {
                   aria-label={`${type.name}: ver tienda de muestra`}
                   data-reveal
                   style={{ '--orden': Math.abs(index - 2), backgroundColor: type.theme.background }}
-                  className={`al-bajar-arco group relative rounded-t-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:!outline-[#fbf8f4] ${ARCHES[index]}`}
+                  className={`al-bajar-arco group relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:!outline-[#fbf8f4] ${ARCHES[index]}`}
                 >
                   <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-5 group-hover:scale-110 group-focus-visible:-translate-y-5 group-active:scale-90 motion-reduce:transition-none">
                     <img
@@ -315,11 +321,11 @@ export default function LandingPage() {
                   </span>
                   <span
                     style={{ backgroundColor: type.theme.primary, fontFamily: getIdentidad(type.id).font }}
-                    className="al-bajar-nombre absolute inset-x-1 bottom-2 mx-auto h-8 max-w-[10.5rem] overflow-hidden rounded-full text-[0.8rem] text-white sm:bottom-4 sm:h-11 sm:text-lg"
+                    className="al-bajar-nombre absolute inset-x-1 bottom-2 mx-auto h-8 max-w-[10.5rem] overflow-hidden rounded-full text-[0.8rem] text-white lg:bottom-4 lg:h-11 lg:text-lg"
                   >
                     <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">
-                      <span className="grid h-8 place-items-center sm:h-11">{type.name}</span>
-                      <span className="grid h-8 place-items-center sm:h-11">Ver tienda</span>
+                      <span className="grid h-8 place-items-center lg:h-11">{type.name}</span>
+                      <span className="grid h-8 place-items-center lg:h-11">Ver tienda</span>
                     </span>
                   </span>
                 </Link>
