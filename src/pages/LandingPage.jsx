@@ -23,12 +23,15 @@ const SECTIONS = [
   ['#contacto', 'Contacto'],
 ]
 
-function BrandMark() {
+// Si no hay ancho para el nombre, el recorte deja solo el símbolo.
+function BrandLogo() {
   return (
     <img
-      src="/logo-brewly.png"
+      src="/logo-brewly-horizontal.png"
       alt="Brewly"
-      className="h-14 w-14 rounded-lg"
+      width="556"
+      height="142"
+      className="h-9 w-auto object-cover object-left max-[389px]:w-9 sm:h-11"
     />
   )
 }
@@ -59,21 +62,21 @@ export default function LandingPage() {
         Ir al contenido
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-cafe-900/10 bg-[#fbf8f4]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <Link to="/" className="inline-flex min-h-[44px] items-center gap-1">
-            <BrandMark />
-            <span className="font-display text-2xl leading-none tracking-tight max-[379px]:sr-only">Brewly</span>
+      {/* Toma el color de la portada: barra y portada se leen como una sola pieza. */}
+      <header className="sticky top-0 z-40 transition-colors duration-500" style={{ backgroundColor: business.theme.background }}>
+        <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3 sm:px-8 sm:py-4">
+          <Link to="/" className="inline-flex min-h-[44px] shrink-0 items-center">
+            <BrandLogo />
           </Link>
 
-          <nav aria-label="Navegación principal" className="hidden items-center gap-9 text-[13px] text-cafe-900/70 md:flex">
+          <nav aria-label="Navegación principal" className="ml-8 hidden items-center gap-8 text-[15px] font-medium lg:flex">
             {SECTIONS.map(([href, label]) => (
-              <a key={href} href={href} className="nav-link inline-flex min-h-[44px] items-center transition hover:text-cafe-900">{label}</a>
+              <a key={href} href={href} className="nav-link inline-flex min-h-[44px] items-center whitespace-nowrap">{label}</a>
             ))}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Link to="/admin" className="hidden min-h-[44px] items-center px-3 text-[13px] font-medium hover:underline md:inline-flex">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <Link to="/admin" className="hidden min-h-[44px] items-center rounded-full px-4 text-[15px] font-medium transition hover:bg-cafe-900/5 lg:inline-flex">
               Entrar
             </Link>
             <PrimaryCta className="cta-primary !px-4 sm:!px-6" />
@@ -83,7 +86,7 @@ export default function LandingPage() {
               aria-controls="menu-movil"
               aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
               onClick={() => setMenuOpen(!menuOpen)}
-              className="grid h-11 w-11 place-items-center rounded-full border border-cafe-900/20 md:hidden"
+              className="grid h-11 w-11 place-items-center rounded-full border border-cafe-900/20 lg:hidden"
             >
               <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <path d={menuOpen ? 'M4 4l12 12M16 4L4 16' : 'M3 6h14M3 10h14M3 14h14'} />
@@ -96,7 +99,7 @@ export default function LandingPage() {
           aria-label="Menú"
           hidden={!menuOpen}
           onClick={(event) => event.target.closest('a') && setMenuOpen(false)}
-          className="border-t border-cafe-900/10 px-5 py-2 md:hidden"
+          className="border-t border-cafe-900/10 px-5 py-2 sm:px-8 lg:hidden"
         >
           {[...SECTIONS, ['/admin', 'Entrar a mi panel']].map(([href, label]) => (
             <a key={href} href={href} className="flex min-h-[48px] items-center text-base">{label}</a>
@@ -304,10 +307,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-cafe-900/10 bg-[#fbf8f4]">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-9 text-[13px] text-cafe-900/70 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <div className="flex items-center gap-3">
-            <BrandMark />
-            <span className="font-display text-lg text-cafe-900">Brewly</span>
-          </div>
+          <BrandLogo />
           <nav aria-label="Enlaces del pie" className="flex flex-wrap items-center gap-x-6">
             <a href="#plataforma" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Qué incluye</a>
             <a href="#como-funciona" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Cómo funciona</a>
