@@ -89,7 +89,8 @@ export function createEscena(canvas, { still, onLost }) {
       holder.rotation.y = (1 - smooth(0, 1, x)) * turns
     }
     root.rotation.set(view.tilt + pointer.sy * 0.16 + scrolled * 0.3, view.turn + Math.sin(t * 0.45) * view.sway + pointer.sx * 0.32 + spin + scrolled * 3.6, 0)
-    root.position.x = view.x ?? 0
+    // La sartén se corre al lado contrario de donde apunta el mango; si no, el borde lo corta.
+    root.position.x = (view.x ?? 0) * Math.cos(root.rotation.y)
     root.position.y = view.y + Math.sin(t * 1.1) * 0.045
     root.scale.setScalar(view.scale)
   }

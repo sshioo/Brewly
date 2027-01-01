@@ -117,7 +117,7 @@ function restaurante() {
   pan.position.y = -0.52
   const base = group(pan)
   return {
-    view: { tilt: 0.36, turn: 0.55, sway: 0.25, x: -0.34, y: -0.12, scale: 0.98 },
+    view: { tilt: 0.36, turn: 0.55, sway: 0.25, x: -0.55, y: -0.12, scale: 0.98 },
     pieces: [piece(logs, 0, [0, -2, 0]), piece(group(flames, glow), 0.35, [0, -0.6, 0]), piece(base, 0.15, [-3, 2, 0], 1.5), piece(sparks, 0.5, [0, 0, 0])],
     update(t) {
       for (const flame of flames.children) flame.geometry.userData.update(t)
