@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { PLANTILLAS, PLANTILLA_OTRO } from '../../data/plantillas'
 import { isValidRuc } from '../../lib/ruc'
 import BusinessArt from '../landing/BusinessArt'
@@ -13,7 +13,9 @@ function checkRuc(event) {
 }
 
 export default function VenueFields() {
-  const [type, setType] = useState('')
+  // Quien viene de una plantilla o de la portada llega con su rubro marcado.
+  const [params] = useSearchParams()
+  const [type, setType] = useState(params.get('rubro') ?? '')
 
   return (
     <div className="space-y-5 text-cafe-900">
@@ -26,7 +28,7 @@ export default function VenueFields() {
               className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-transparent p-4 text-center text-sm font-medium has-[:checked]:border-cafe-900 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
               style={{ backgroundColor: item.theme.background }}
             >
-              <input type="radio" name="plantilla" value={item.id} required onChange={() => setType(item.id)} className="sr-only" />
+              <input type="radio" name="plantilla" value={item.id} required checked={type === item.id} onChange={() => setType(item.id)} className="sr-only" />
               <BusinessArt type={item.id} primary={item.theme.primary} accent={item.theme.accent} className="h-16 w-16" />
               {item.name}
             </label>

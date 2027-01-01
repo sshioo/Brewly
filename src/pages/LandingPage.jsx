@@ -29,9 +29,9 @@ const SECTIONS = [
   ['#contacto', 'Contacto'],
 ]
 
-function PrimaryCta({ className = 'cta-primary' }) {
+function PrimaryCta({ rubro, className = 'cta-primary' }) {
   return (
-    <Link to="/admin?modo=registro" className={className}>
+    <Link to={`/admin?modo=registro${rubro ? `&rubro=${rubro}` : ''}`} className={className}>
       Crear mi página
     </Link>
   )
@@ -40,7 +40,9 @@ function PrimaryCta({ className = 'cta-primary' }) {
 export default function LandingPage() {
   useScrollReveal()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [business, setBusiness] = useState(BUSINESS_TYPES[0])
+  // Solo un rubro tocado por la persona llega marcado al registro; el primero es de muestra.
+  const [chosen, setChosen] = useState(null)
+  const business = chosen ?? BUSINESS_TYPES[0]
 
   useEffect(() => {
     document.title = 'Brewly | La página digital de tu negocio'
@@ -73,7 +75,7 @@ export default function LandingPage() {
             <Link to="/admin" className="hidden min-h-[44px] items-center rounded-full px-4 text-[15px] font-medium transition hover:bg-cafe-900/5 lg:inline-flex">
               Entrar
             </Link>
-            <PrimaryCta className="cta-primary !px-4 sm:!px-6" />
+            <PrimaryCta rubro={chosen?.id} className="cta-primary !px-4 sm:!px-6" />
             <button
               type="button"
               aria-expanded={menuOpen}
@@ -134,7 +136,7 @@ export default function LandingPage() {
                       key={type.id}
                       type="button"
                       aria-pressed={selected}
-                      onClick={() => setBusiness(type)}
+                      onClick={() => setChosen(type)}
                       className={`min-h-[44px] rounded-full px-4 text-sm font-medium transition-colors ${
                         selected ? 'text-white' : 'bg-white/80 text-cafe-900 hover:bg-white'
                       }`}
@@ -147,7 +149,7 @@ export default function LandingPage() {
               </div>
 
               <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <PrimaryCta />
+                <PrimaryCta rubro={chosen?.id} />
                 <Link to={`/plantillas/${business.id}`} className="inline-flex min-h-[44px] items-center text-sm font-medium underline decoration-cafe-900/30 underline-offset-4 hover:decoration-cafe-900">
                   Ver la tienda completa
                 </Link>
@@ -187,7 +189,7 @@ export default function LandingPage() {
                   name="¿Otro rubro?"
                   detail="Pastelerías, food trucks o bares: las categorías las defines tú."
                   theme={PLANTILLA_OTRO.theme}
-                  to="/admin?modo=registro"
+                  to="/admin?modo=registro&rubro=otro"
                 />
               </li>
             </ul>
@@ -279,7 +281,7 @@ export default function LandingPage() {
               Ármala hoy con los productos de muestra y publícala cuando te guste.
             </p>
             <div data-reveal className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <PrimaryCta className="cta-inverse" />
+              <PrimaryCta rubro={chosen?.id} className="cta-inverse" />
               <Link to="/admin" className="cta-inverse-outline">
                 Entrar al panel
               </Link>

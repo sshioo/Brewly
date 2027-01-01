@@ -61,7 +61,7 @@ export default function TemplatesPage() {
             <p className="order-last w-full text-center text-[#fbf8f4]/85 sm:order-none sm:w-auto">
               Plantilla de {plantilla.name.toLowerCase()}, con datos de muestra
             </p>
-            <Link to="/admin?modo=registro" className="cta-inverse !px-5 !py-2">Crear mi página</Link>
+            <Link to={`/admin?modo=registro&rubro=${plantilla.id}`} className="cta-inverse !px-5 !py-2">Crear mi página</Link>
           </div>
         </div>
         <StorefrontPage key={plantilla.id} venue={toSampleVenue(plantilla)} shareable={false} />
