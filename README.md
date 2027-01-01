@@ -4,6 +4,8 @@
 
 <p align="center">Tus clientes ven la carta, arman su pedido y te lo envían por WhatsApp. Tú lo actualizas todo sin depender de nadie.</p>
 
+<p align="center"><strong><a href="https://brewly-peru.pages.dev">Ver Brewly</a></strong> · <a href="https://brewly-peru.pages.dev/plantillas">Probar las tiendas de muestra</a></p>
+
 ## Nuestro propósito
 
 Hay negocios con una comida increíble que en internet solo existen como una foto borrosa del menú, perdida en un chat.
@@ -63,13 +65,26 @@ Se arma solo, con los colores, la letra y las fotos de tu tienda.
 - **Para las mesas:** cuatro por hoja, listos para recortar.
 - **Para lo que quieras:** descarga solo el QR y ponlo en tus redes, bolsas o empaques.
 
+## Hecha para el celular
+
+Es donde te van a ver, así que la página de inicio tiene un diseño propio para esa pantalla. Tocas tu rubro y cambian la comida en 3D, los colores y el fondo.
+
+![Tres celulares con la portada de Brewly: una heladería, un restaurante y una juguería](docs/imagenes/hecha-para-el-celular.png)
+
+## Tu negocio, protegido
+
+- **Cada dueño cambia solo lo suyo.** Nadie más puede editar tu carta ni tus precios.
+- **Tus datos privados no se publican.** El RUC y el nombre del responsable solo los ven tú y el equipo que verifica.
+- **Menos lugar para estafas.** Revisamos cada negocio antes de que se publique, y otra vez si cambia su nombre, su enlace, su WhatsApp, su Instagram o su web.
+- **Tu panel solo se abre en Brewly.** Otra página no puede mostrarlo por dentro para engañarte.
+- **Reglas claras.** La privacidad y los términos están a la vista en cada tienda.
+
 ## Cuidado hasta en los detalles
 
 ![El logo de Brewly se dibuja solo: se traza el arco y brota la hoja](docs/imagenes/logo-animado.gif)
 
 - **Esperar se siente distinto.** Mientras algo carga, el logo se dibuja solo, y cada página entra con suavidad.
 - **Tu carta sigue ahí.** Si nuestro servicio falla un momento, quien ya visitó tu tienda ve la última carta que abrió.
-- **Pensada para el celular,** que es donde te van a ver.
 
 ## Empezar es simple
 

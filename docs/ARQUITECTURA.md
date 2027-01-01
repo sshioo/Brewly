@@ -58,9 +58,9 @@ Mantener la lógica de dominio y acceso a datos separada de los componentes para
 
 ### ADR-003 — Publicación del frontend
 
-**Decisión:** desplegar la salida estática de Vite en un hosting que soporte dominios propios, HTTPS y fallback SPA, como Cloudflare Pages o Vercel. Elegir proveedor al preparar el primer despliegue; no hace falta mover el hosting antes de desarrollar el flujo.
+**Decisión:** desplegar la salida estática de Vite en **Cloudflare Pages**: soporta dominios propios, HTTPS y fallback SPA. Cada cambio en `main` se publica solo en https://brewly-peru.pages.dev.
 
-Las rutas profundas (`/c/:slug`, `/admin`) deben servir `index.html` al recargar. Se configurará la regla de fallback del proveedor elegido. El dominio de Brewly y los dominios personalizados por cafetería quedan para después de validar el piloto.
+Las rutas profundas (`/c/:slug`, `/admin`) deben funcionar al recargar. Cloudflare sirve `index.html` en las rutas desconocidas y `public/_redirects` envía las tiendas a `tienda.html`, su copia sin la imagen de Brewly al compartirse. `public/_headers` impide que otra web muestre Brewly en un marco. El dominio de Brewly y los dominios personalizados por cafetería quedan para después de validar el piloto.
 
 ### ADR-004 — Identidad y rutas de cafetería
 
