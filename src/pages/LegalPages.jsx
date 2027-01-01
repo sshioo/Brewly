@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import { contactEmail, legalName } from '../lib/contact'
 
-const UPDATED = '31 de diciembre de 2026'
+const UPDATED = '1 de enero de 2027'
 
 const PRIVACY = [
   ['Quién es el responsable', [
@@ -15,6 +15,10 @@ const PRIVACY = [
     'Lo que tú agregas después: carta, precios, fotos, horarios y redes.',
     'Estos datos son necesarios para crear tu página, salvo los marcados como opcionales. Sin ellos no podemos registrar tu negocio.',
   ]],
+  ['Si visitas una tienda o haces un pedido', [
+    'No necesitas una cuenta. El nombre y la nota que escribes en tu pedido no se guardan en Brewly: solo sirven para armar el mensaje, que tú decides enviar por WhatsApp.',
+    'Al enviarlo, el negocio recibe tu número y lo que escribiste, y es responsable de cómo usa esos datos. WhatsApp aplica su propia política de privacidad.',
+  ]],
   ['Para qué los usamos', [
     'Para crear y mostrar tu página, darte acceso a tu panel, comprobar que el negocio es real y comunicarnos contigo sobre tu cuenta.',
     'No vendemos tus datos ni los usamos para enviarte publicidad de terceros.',
@@ -25,6 +29,7 @@ const PRIVACY = [
   ]],
   ['Con quién los compartimos', [
     'Usamos Supabase para guardar los datos, las fotos y las cuentas, y Google Fonts para las tipografías, que recibe la dirección IP de quien visita la página. Sus servidores pueden estar fuera del Perú.',
+    'El proveedor que aloja la página y Supabase también reciben la dirección IP de quien la visita, porque sin ella no pueden mostrarla.',
     'También los entregaremos si una autoridad competente lo exige conforme a la ley.',
   ]],
   ['Cuánto tiempo los guardamos', [
@@ -55,9 +60,14 @@ const TERMS = [
     'Los textos, fotos y marcas que subes siguen siendo tuyos. Nos permites guardarlos y mostrarlos solo para que tu página funcione.',
     'Debes tener derecho a usarlos. Eres responsable de que precios, ingredientes, alérgenos y promociones sean correctos.',
   ]],
+  ['Pedidos, pagos y devoluciones', [
+    'Cada negocio vende sus productos directamente y es responsable de confirmar el pedido, cobrar, entregar y dar comprobante.',
+    'Brewly no recibe el dinero de los pedidos. Los cambios, devoluciones y reclamos por un producto se piden al negocio que lo vendió, que debe atenderlos según la ley.',
+  ]],
   ['Qué no se permite', [
     'Hacerte pasar por otro negocio, publicar información engañosa, vender productos ilegales, copiar contenido ajeno o intentar dañar el servicio.',
     'Si ocurre, podemos ocultar la página o cerrar la cuenta.',
+    'Si ves en una tienda una foto, marca o texto tuyo usado sin permiso, o información falsa, escríbenos y lo revisaremos.',
   ]],
   ['Disponibilidad', [
     'Trabajamos para que el servicio funcione siempre, pero puede haber interrupciones por mantenimiento o fallas de proveedores.',

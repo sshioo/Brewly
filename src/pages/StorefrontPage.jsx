@@ -395,6 +395,10 @@ export default function StorefrontPage({ venue, isPreview = false, showPreviewBa
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-7 text-sm text-cafe-900/65 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <span>{venue.name}</span>
           <span>Tu carta, siempre al día con Brewly</span>
+          <nav aria-label="Información legal" className="flex gap-x-5">
+            <Link to="/privacidad" target="_blank" className="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-cafe-900">Privacidad</Link>
+            <Link to="/terminos" target="_blank" className="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-cafe-900">Términos</Link>
+          </nav>
         </div>
       </footer>
 
