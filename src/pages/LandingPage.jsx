@@ -1,66 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import MenuSheet from '../components/landing/MenuSheet'
-import QrDemo from '../components/landing/QrDemo'
+import Phone from '../components/landing/Phone'
+import PosterDemo from '../components/landing/PosterDemo'
 import RubroCard from '../components/store/RubroCard'
 import { BUSINESS_TYPES } from '../data/businessTypes'
 import { PLANTILLA_OTRO } from '../data/plantillas'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { getWhatsappUrl, isWhatsappConfigured } from '../lib/contact'
 
-const PLATFORM_ROWS = [
-  {
-    title: 'Una carta que el negocio maneja solo',
-    description:
-      'Categorías, productos, precios, descripciones y disponibilidad se editan desde un panel sencillo. Si algo se agota, se marca en segundos y deja de mostrarse al público.',
-  },
-  {
-    title: 'Todo lo que el cliente necesita, junto',
-    description:
-      'Dirección, teléfono, WhatsApp, redes y horarios viven en la misma página. El cliente no tiene que buscar entre mensajes antiguos ni preguntar por el menú.',
-  },
-  {
-    title: 'Vista previa antes de estar visible',
-    description:
-      'Cada cambio se puede revisar tal como se verá en el teléfono. Nada se publica hasta que el negocio decide que está listo.',
-  },
-]
-
-const BEFORE = [
-  'La carta se pierde entre fotos y mensajes',
-  'Los precios quedan desactualizados',
-  'Hay que reenviar el menú a cada persona',
-  'Cambiar un producto depende de un tercero',
-]
-
-const AFTER = [
-  'Un enlace fijo que siempre abre igual',
-  'La carta y los horarios están al día',
-  'Un QR listo para mesas, ventanas y redes',
-  'El negocio edita su contenido cuando quiere',
-]
-
 const STEPS = [
-  {
-    number: '01',
-    title: 'Registras tu negocio',
-    description: 'Pones el nombre, la ubicación y el tipo de negocio. Tu página se arma sola y nosotros verificamos los datos.',
-  },
-  {
-    number: '02',
-    title: 'Pones tu carta',
-    description: 'Cambias los productos de muestra por los tuyos, con tus fotos y precios.',
-  },
-  {
-    number: '03',
-    title: 'Revisas y publicas',
-    description: 'Ves el resultado en el celular, das el visto bueno y compartes el enlace y el QR.',
-  },
+  { title: 'Registras tu negocio', description: 'Nombre, ubicación y rubro. Tu página se arma sola y nosotros verificamos los datos.' },
+  { title: 'Pones tu carta', description: 'Cambias los productos de muestra por los tuyos, con tus fotos y precios.' },
+  { title: 'Revisas y publicas', description: 'La ves como la verá tu cliente y compartes tu enlace y tu QR.' },
 ]
+
+const ORDER = ['1 x Una bola: S/ 6.00', '2 x Dos bolas: S/ 20.00', '1 x Copa de fresa: S/ 15.00']
 
 const SECTIONS = [
   ['#rubros', 'Para quién'],
-  ['#plataforma', 'Plataforma'],
+  ['#plataforma', 'Qué incluye'],
   ['#como-funciona', 'Cómo funciona'],
   ['#contacto', 'Contacto'],
 ]
@@ -193,14 +151,20 @@ export default function LandingPage() {
             </div>
 
             <div className="min-w-0">
-              <MenuSheet business={business} />
-              <p className="mt-4 text-center text-sm text-cafe-900/70">Ejemplo con datos de muestra</p>
+              <Phone
+                key={business.id}
+                src={`/inicio/tienda-${business.id}.webp`}
+                alt={`Tienda de muestra de ${business.exampleName} en un celular`}
+                fetchPriority="high"
+                className="scene-in mx-auto w-[17rem] sm:w-[19rem]"
+              />
+              <p className="mt-5 text-center text-sm text-cafe-900/75">Negocio de ejemplo</p>
             </div>
           </div>
         </section>
 
         {/* Rubros */}
-        <section id="rubros" className="scroll-mt-20 bg-white py-20 sm:py-28">
+        <section id="rubros" className="scroll-mt-20 overflow-hidden bg-white py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <h2 data-reveal className="max-w-3xl font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
               Si tienes una carta, tienes un lugar aquí
@@ -208,13 +172,14 @@ export default function LandingPage() {
             <p data-reveal className="mt-5 max-w-xl text-base leading-relaxed text-cafe-900/70">
               Cada negocio ordena sus productos a su manera y usa sus propios colores.
             </p>
-            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {/* En celular se deslizan hacia el lado para no alargar la página. */}
+            <ul className="-mx-5 mt-10 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
               {BUSINESS_TYPES.map((type) => (
-                <li key={type.id}>
+                <li key={type.id} className="w-[17rem] shrink-0 snap-start sm:w-auto">
                   <RubroCard id={type.id} name={type.name} detail={type.menuIdeas} theme={type.theme} to={`/plantillas/${type.id}`} />
                 </li>
               ))}
-              <li>
+              <li className="w-[17rem] shrink-0 snap-start sm:w-auto">
                 <RubroCard
                   id="otro"
                   name="¿Otro rubro?"
@@ -227,127 +192,91 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Plataforma */}
-        <section id="plataforma" className="scroll-mt-20 py-24 sm:py-32">
-          <div className="mx-auto grid max-w-6xl gap-14 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-            <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
-              <h2 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
-                Todo lo que tu negocio necesita, <span className="italic">nada que sobre</span>
-              </h2>
-              <p className="mt-6 max-w-sm text-base leading-relaxed text-cafe-900/70">
-                Clara para quien visita, sencilla para quien administra. Los pedidos te
-                llegan escritos a tu WhatsApp; los pagos en línea vendrán en una siguiente etapa.
-              </p>
-            </div>
-
-            <div className="border-t border-cafe-900/10">
-              {PLATFORM_ROWS.map((row, index) => (
-                <article key={row.title} data-reveal style={{ '--reveal-delay': `${index * 80}ms` }} className="border-b border-cafe-900/10 py-9">
-                  <h3 className="text-lg font-medium tracking-tight sm:text-xl">{row.title}</h3>
-                  <p className="mt-3 max-w-xl text-base leading-relaxed text-cafe-900/70">
-                    {row.description}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Antes / ahora */}
-        <section className="border-y border-cafe-900/10 bg-white py-24 sm:py-28">
+        {/* Qué incluye: se muestra, no se explica */}
+        <section id="plataforma" className="scroll-mt-20 py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div data-reveal className="max-w-2xl">
-              <h2 className="border-l border-cafe-700/40 pl-5 font-display text-4xl leading-[1.08] tracking-tight sm:pl-7 sm:text-5xl">
-                De una foto en el chat a <span className="italic">una dirección propia</span>
-              </h2>
-            </div>
+            <h2 data-reveal className="max-w-3xl font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
+              Tus clientes piden. <span className="italic">Tú lo manejas todo.</span>
+            </h2>
 
-            <div className="mt-14 grid gap-12 md:grid-cols-2 md:gap-16">
-              <div data-reveal>
-                <p className="border-b border-cafe-900/10 pb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-900/70">
-                  Antes
+            <div className="mt-10 grid gap-4 lg:grid-cols-2">
+              <article data-reveal className="relative flex flex-col overflow-hidden rounded-3xl bg-[#edf5df] px-6 pt-8 sm:px-10 sm:pt-10 lg:row-span-2">
+                <h3 className="font-display text-4xl leading-none tracking-tight text-[#245a28]">El pedido llega a tu WhatsApp</h3>
+                <p className="mt-3 max-w-md text-base leading-relaxed text-cafe-900/80">
+                  Ya escrito y con el total. Tú confirmas y coordinas el pago.
                 </p>
-                <ul className="mt-6 space-y-4">
-                  {BEFORE.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-base text-cafe-900/70">
-                      <span aria-hidden="true" className="mt-0.5 text-cafe-900/35">—</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div data-reveal style={{ '--reveal-delay': '100ms' }} className="md:border-l md:border-cafe-700/25 md:pl-10">
-                <p className="border-b border-cafe-700/25 pb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-700">
-                  Con Brewly
+                <div className="relative mx-auto mt-8 h-[27rem] w-full max-w-sm sm:h-[32rem] lg:mt-auto lg:h-[39rem]">
+                  <Phone src="/inicio/pedido.webp" alt="Pedido de muestra con tres productos, el total y el botón para enviarlo por WhatsApp" loading="lazy" className="absolute left-0 top-0 w-[15.5rem] sm:w-[19rem]" />
+                  <div className="absolute right-0 top-[13rem] w-[13.5rem] rounded-2xl rounded-tr-sm bg-[#d9fdd3] p-4 text-sm leading-snug shadow-[0_16px_36px_-12px_rgba(43,26,18,0.5)] sm:top-[17rem] sm:w-60">
+                    <p>Hola, quiero hacer un pedido en <strong>Heladería La Plaza</strong>:</p>
+                    <ul className="mt-2">
+                      {ORDER.map((line) => <li key={line}>{line}</li>)}
+                    </ul>
+                    <p className="mt-2 font-bold">Total: S/ 41.00</p>
+                  </div>
+                </div>
+              </article>
+
+              <article data-reveal className="overflow-hidden rounded-3xl bg-[#fdebf1] pl-6 pt-8 sm:pl-10 sm:pt-10">
+                <h3 className="pr-6 font-display text-4xl leading-none tracking-tight text-[#9c2852]">Cambias un precio y listo</h3>
+                <p className="mt-3 max-w-md pr-6 text-base leading-relaxed text-cafe-900/80">
+                  ¿Se acabó algo? Lo apagas con un toque y deja de verse.
                 </p>
-                <ul className="mt-6 space-y-4">
-                  {AFTER.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-base text-cafe-900">
-                      <span aria-hidden="true" className="mt-0.5 text-cafe-700">✦</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                <img
+                  src="/inicio/panel.webp"
+                  alt="Panel de productos con precios y un interruptor para marcar lo agotado"
+                  width="1120"
+                  height="960"
+                  loading="lazy"
+                  className="mt-8 block h-60 w-full rounded-tl-3xl object-cover object-left-top shadow-[0_0_50px_-14px_rgba(43,26,18,0.45)] sm:h-72"
+                />
+              </article>
+
+              <article data-reveal className="flex items-start gap-5 overflow-hidden rounded-3xl bg-[#fdf0d3] px-6 pt-8 max-sm:flex-col sm:gap-8 sm:px-10 sm:pt-10">
+                <div className="min-w-0 flex-1 sm:pb-10">
+                  <h3 className="font-display text-4xl leading-none tracking-tight text-[#8a4210]">Tu cartel con QR, listo para imprimir</h3>
+                  <p className="mt-3 text-base leading-relaxed text-cafe-900/80">
+                    Para la vitrina o las mesas. Escanea este: abre una tienda de muestra.
+                  </p>
+                </div>
+                <div className="w-56 shrink-0 self-center overflow-hidden rounded-t-2xl shadow-[0_16px_44px_-14px_rgba(43,26,18,0.5)] sm:w-60 sm:self-end">
+                  <PosterDemo />
+                </div>
+              </article>
             </div>
           </div>
         </section>
 
         {/* Cómo funciona */}
-        <section id="como-funciona" className="scroll-mt-20 py-24 sm:py-32">
+        <section id="como-funciona" className="scroll-mt-20 bg-white py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div data-reveal className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-              <div>
-                <h2 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
-                  Tres pasos, y tu tienda está lista
-                </h2>
-              </div>
-              <p className="max-w-xs text-base leading-relaxed text-cafe-900/70">
-                La plantilla pone la estructura; tú decides cuándo publicar.
-              </p>
-            </div>
-
-            <ol className="mt-16 grid gap-10 border-t border-cafe-900/10 pt-10 md:grid-cols-3 md:gap-12">
+            <h2 data-reveal className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
+              Tres pasos, y tu tienda está lista
+            </h2>
+            <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-12">
               {STEPS.map((step, index) => (
-                <li key={step.number} data-reveal style={{ '--reveal-delay': `${index * 90}ms` }}>
-                  <span className="font-display text-5xl leading-none text-cafe-700/60" aria-hidden="true">{step.number}</span>
-                  <h3 className="mt-6 text-base font-medium">{step.title}</h3>
-                  <p className="mt-2.5 text-base leading-relaxed text-cafe-900/70">{step.description}</p>
+                <li key={step.title} data-reveal style={{ '--reveal-delay': `${index * 90}ms` }} className="flex gap-5 md:block">
+                  <span className="w-8 shrink-0 font-display text-5xl leading-none text-cafe-700" aria-hidden="true">{index + 1}</span>
+                  <div className="md:mt-5">
+                    <h3 className="text-lg font-semibold">{step.title}</h3>
+                    <p className="mt-1.5 text-base leading-relaxed text-cafe-900/75">{step.description}</p>
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* Enlace y QR, en su contexto */}
-        <section className="border-y border-cafe-900/10 bg-white py-14 sm:py-16">
-          <div className="mx-auto flex max-w-6xl flex-col gap-9 px-5 sm:px-8 md:flex-row md:items-center md:justify-between">
-            <div data-reveal className="max-w-xl">
-              <h2 className="font-display text-3xl leading-[1.08] tracking-tight sm:text-4xl">
-                Un solo acceso, en el bolsillo o en la mesa
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-cafe-900/70">
-                Comparte la dirección de tu tienda por WhatsApp o redes, y coloca el QR impreso donde
-                tus clientes lo vean. Siempre abre la carta actualizada.
-              </p>
-            </div>
-            <div data-reveal style={{ '--reveal-delay': '120ms' }}>
-              <QrDemo />
-            </div>
-          </div>
-        </section>
-
         {/* Cierre */}
-        <section id="contacto" className="scroll-mt-20 relative overflow-hidden bg-cafe-900 py-20 text-[#fbf8f4] sm:py-28">
+        <section id="contacto" className="scroll-mt-20 relative overflow-hidden bg-cafe-900 py-16 text-[#fbf8f4] sm:py-24">
           <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(196,138,58,0.22),transparent_68%)]" />
           <div className="relative mx-auto flex max-w-6xl flex-col gap-10 px-5 sm:px-8 md:flex-row md:items-center md:justify-between">
             <div data-reveal className="max-w-2xl">
               <h2 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
-                Una identidad propia, sobre una plataforma que <span className="italic text-cafe-300">crece contigo</span>
+                Tu carta merece <span className="italic text-cafe-300">su propia dirección</span>
               </h2>
-              <p className="mt-6 max-w-lg text-base leading-relaxed text-[#fbf8f4]/70">
-                Cada negocio mantiene su estilo y sus datos separados, sin rehacer una web desde cero
-                cada vez que sumas un nuevo negocio.
+              <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#fbf8f4]/80">
+                Ármala hoy con los productos de muestra y publícala cuando te guste.
               </p>
             </div>
             <div data-reveal style={{ '--reveal-delay': '120ms' }} className="flex shrink-0 flex-col items-center gap-7">
@@ -380,7 +309,7 @@ export default function LandingPage() {
             <span className="font-display text-lg text-cafe-900">Brewly</span>
           </div>
           <nav aria-label="Enlaces del pie" className="flex flex-wrap items-center gap-x-6">
-            <a href="#plataforma" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Plataforma</a>
+            <a href="#plataforma" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Qué incluye</a>
             <a href="#como-funciona" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Cómo funciona</a>
             <a href="#contacto" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Contacto</a>
             <Link to="/admin" className="inline-flex min-h-[44px] items-center transition hover:text-cafe-900">Panel</Link>
