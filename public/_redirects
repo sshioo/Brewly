@@ -1,0 +1,2 @@
+# Las tiendas usan tienda.html; se escribe sin .html porque Cloudflare redirige esa extensión.
+/c/* /tienda 200
