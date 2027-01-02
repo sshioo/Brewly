@@ -5,6 +5,8 @@ import { clamp01, getSoftDot, smooth } from './piezas'
 
 const ENTRY = 0.95
 const EXIT = 0.24
+// Segundo en que se tomaron las fotos de public/inicio/3d-*.webp.
+const FOTO = { restaurante: 5, heladeria: 6.15, jugueria: 4.3, cafeteria: 5.6, panaderia: 6.15 }
 
 // Llega, se pasa un poco y se acomoda.
 function settle(x) {
@@ -12,7 +14,7 @@ function settle(x) {
   return 1 + 2.4 * k ** 3 + 1.4 * k ** 2
 }
 
-// Lanza un error si el equipo no puede mostrar 3D; quien lo llama deja el dibujo.
+// Lanza un error si el equipo no puede mostrar 3D; quien lo llama deja la foto.
 export function createEscena(canvas, { still, onLost }) {
   // En celulares y tabletas: 30 cuadros por segundo, menos nitidez y brillo, y pausa al deslizar la página.
   const light = window.matchMedia('(pointer: coarse)').matches
@@ -85,7 +87,7 @@ export function createEscena(canvas, { still, onLost }) {
     if (light) root.traverse(({ material }) => [material ?? []].flat().forEach((m) => { if (m.clearcoat) m.clearcoat = 0 }))
     root.visible = false
     scene.add(root)
-    return { ...model, root, holders, ready: false }
+    return { ...model, root, holders, photo: FOTO[id], ready: false }
   }
 
   function pose(actor, t) {
@@ -134,7 +136,7 @@ export function createEscena(canvas, { still, onLost }) {
     if (current?.ready && !leaving) {
       current.root.visible = true
       current.time += dt
-      pose(current, still ? 6.15 : current.time)
+      pose(current, still ? current.photo : current.time)
     }
     // Las sombras cuestan otro dibujo completo: en celular se renuevan cada tres cuadros.
     if (light && frames++ % 3 === 0) renderer.shadowMap.needsUpdate = true
@@ -218,13 +220,15 @@ export function createEscena(canvas, { still, onLost }) {
   return {
     // Devuelve una promesa: se cumple cuando la comida está lista para verse.
     show({ id, theme }) {
+      // El primero sigue desde la foto que ya se ve; los demás llegan pieza por pieza.
+      const start = current ? 0 : FOTO[id]
       if (leaving) leaving.root.visible = false
       leaving = still ? null : current
       if (still && current) current.root.visible = false
       if (leaving) leaving.out = 0
       current = built[id] ??= build(id)
       if (leaving === current) leaving = null
-      current.time = 0
+      current.time = start
       current.root.visible = false
       spin = velocity = 0
       floor.material.color.set(theme.primary)
@@ -234,7 +238,8 @@ export function createEscena(canvas, { still, onLost }) {
       // Preparar los materiales sin esperar evita que la página se trabe.
       return actor.ready ? Promise.resolve() : renderer.compileAsync(actor.root, camera, scene).then(() => {
         actor.ready = true
-        if (still && current === actor) refresh()
+        // Ya dibujada antes de retirar la foto, no hay parpadeo.
+        if (current === actor) draw(performance.now())
       })
     },
     destroy() {

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import HeroScene from '../store/HeroScene'
 
-// Animación 3D del rubro elegido. El dibujo queda mientras carga y en equipos que no pueden mostrar 3D.
+// Animación 3D del rubro elegido. Su foto fija queda mientras carga y en equipos que no pueden mostrar 3D.
 export default function BusinessScene({ business, className = '' }) {
   const canvasRef = useRef(null)
   const escenaRef = useRef(null)
@@ -41,7 +40,7 @@ export default function BusinessScene({ business, className = '' }) {
   return (
     <div role="img" aria-label={`Ilustración animada: ${business.name}`} className={`relative ${className}`}>
       {!showCanvas && (
-        <HeroScene key={business.id} rubro={business.id} accent={business.theme.accent} className="scene-in absolute inset-[12%] h-[76%] w-[76%]" />
+        <img src={`/inicio/3d-${business.id}.webp`} alt="" width="560" height="560" fetchPriority="high" className="absolute inset-0 h-full w-full" />
       )}
       {!failed && (
         <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full cursor-grab touch-pan-y active:cursor-grabbing ${ready ? '' : 'opacity-0'}`} />
