@@ -41,3 +41,12 @@ export const BUSINESS_TYPES = [
     theme: { primary: '#7d4f0e', accent: '#edc36a', background: '#faf1d9' },
   },
 ]
+
+// Última tarjeta de la portada y de las plantillas; su verde azulado es el del camión de la imagen.
+export const OTRO_RUBRO = {
+  id: 'otro',
+  name: '¿Otro rubro?',
+  detail: 'Pastelerías, food trucks o bares: las categorías las defines tú.',
+  theme: { primary: '#14605c', background: '#e3f3ef' },
+  to: '/admin?modo=registro&rubro=otro',
+}

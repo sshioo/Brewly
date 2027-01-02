@@ -131,8 +131,8 @@ export default function ReviewPage() {
   }, [])
 
   useEffect(() => {
-    document.title = 'Revisar negocios | Brewly'
-  }, [])
+    if (user && !needsPassword) document.title = 'Revisar negocios | Brewly'
+  }, [user, needsPassword])
 
   useEffect(() => {
     if (isConfigured && userId) load()

@@ -56,7 +56,14 @@ export default function Captcha({ onToken }) {
 
   return (
     <div>
-      <div ref={box} className="min-h-[65px]" />
+      <div className="relative min-h-[65px]">
+        {!failed && (
+          <p aria-hidden="true" className="absolute inset-0 grid place-items-center rounded-sm bg-cafe-900/5 text-sm text-cafe-900/70">
+            Comprobación de seguridad...
+          </p>
+        )}
+        <div ref={box} className="relative" />
+      </div>
       {failed && (
         <p role="alert" className="mt-2 text-sm text-red-800">
           No pudimos comprobar que eres una persona. Revisa tu conexión o desactiva el bloqueador de anuncios y recarga la página.

@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import RubroCard from '../components/store/RubroCard'
+import { BUSINESS_TYPES, OTRO_RUBRO } from '../data/businessTypes'
 import { PLANTILLAS, getPlantilla } from '../data/plantillas'
-import { LAYOUTS } from '../lib/format'
 import { normalizeVenueRecord } from '../services/venueRepository'
 import StorefrontPage from './StorefrontPage'
 
@@ -50,8 +50,8 @@ export default function TemplatesPage() {
   if (plantilla) {
     return (
       <>
-        <div className="bg-cafe-900 px-5 py-3 text-sm text-[#fbf8f4] sm:px-8">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div className="bg-cafe-900 py-3 text-sm text-[#fbf8f4]">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 sm:px-8">
             <Link to="/plantillas" className="inline-flex min-h-[44px] items-center gap-2 font-medium underline-offset-4 hover:underline">
               <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M17 10H4M9.5 4.5 4 10l5.5 5.5" />
@@ -93,16 +93,19 @@ export default function TemplatesPage() {
         </p>
         <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {PLANTILLAS.map((item) => (
-            <li key={item.id} className="max-sm:last:col-span-2">
+            <li key={item.id}>
               <RubroCard
                 id={item.id}
                 name={item.name}
-                detail={`Diseño ${LAYOUTS.find((layout) => layout.id === item.theme.layout).name.toLowerCase()} con ${item.categories.length} categorías`}
+                detail={BUSINESS_TYPES.find((type) => type.id === item.id).menuIdeas}
                 theme={item.theme}
                 to={`/plantillas/${item.id}`}
               />
             </li>
           ))}
+          <li>
+            <RubroCard {...OTRO_RUBRO} />
+          </li>
         </ul>
       </main>
     </div>

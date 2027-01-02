@@ -100,7 +100,7 @@ function LegalPage({ title, sections, other }) {
         <p className="mt-3 text-sm text-cafe-900/70">Última actualización: {UPDATED}</p>
         {!(legalName && contactEmail) && (
           <p className="mt-6 rounded-2xl bg-amber-100 p-4 text-sm text-amber-950">
-            <strong>Borrador.</strong> Falta indicar el responsable y el correo de contacto de Brewly.
+            <strong>Brewly está en etapa de prueba.</strong> Antes del lanzamiento completaremos aquí los datos del responsable.
           </p>
         )}
         {sections.map(([heading, paragraphs]) => (

@@ -17,8 +17,9 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    document.title = 'Panel de administración | Brewly'
-  }, [])
+    // Sin sesión, el título lo pone la pantalla de ingreso.
+    if (userId && !needsPassword) document.title = 'Panel de administración | Brewly'
+  }, [userId, needsPassword])
 
   useEffect(() => {
     if (!isConfigured || !userId) return undefined

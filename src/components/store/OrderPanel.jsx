@@ -115,11 +115,16 @@ export default function OrderPanel({ venue, font, lines, whatsappUrl, openStatus
                 Enviar por WhatsApp
               </a>
             ) : (
-              <p className="mt-3 rounded-xl bg-cafe-50 px-4 py-3 text-center text-sm">
-                Es una muestra. En tu tienda, aquí el cliente te envía el pedido por WhatsApp.
-              </p>
+              <div className="mt-3">
+                <p className="text-sm font-medium">Así le llega al negocio por WhatsApp:</p>
+                <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-line break-words rounded-2xl rounded-tr-sm bg-[#d9fdd3] px-4 py-3 text-sm leading-snug">
+                  {message.replaceAll('*', '')}
+                </p>
+              </div>
             )}
-            <p className="mt-3 text-center text-xs text-cafe-900/70">El negocio confirma tu pedido y el pago por WhatsApp.</p>
+            <p className="mt-3 text-center text-xs text-cafe-900/70">
+              {whatsappUrl ? 'El negocio confirma tu pedido y el pago por WhatsApp.' : 'Es una tienda de muestra: el pedido no se envía.'}
+            </p>
           </div>
         </div>
       </dialog>

@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { getIdentidad } from '../../data/identidades'
 import { getReadableColors, getWhatsappLink, normalizeTheme } from '../../lib/format'
 import HeroScene from '../store/HeroScene'
@@ -56,7 +57,7 @@ export default function Poster({ venue, qrUrl, publicUrl }) {
                 ? 'Mira la carta, elige y envía tu pedido por WhatsApp.'
                 : 'Escanea el código: precios, horario y cómo llegar.'}
             </p>
-            <p className="mt-[3cqw] break-all text-[2.4cqw] leading-snug">{publicUrl.replace(/^https?:\/\//, '')}</p>
+            <p className="mt-[3cqw] [overflow-wrap:anywhere] text-[2.4cqw] leading-snug">{publicUrl.replace(/^https?:\/\//, '').split('/').map((part, index) => <Fragment key={index}>{index > 0 && <>/<wbr /></>}{part}</Fragment>)}</p>
           </div>
         </div>
       </div>

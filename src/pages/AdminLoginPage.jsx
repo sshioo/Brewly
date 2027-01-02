@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Captcha from '../components/admin/Captcha'
 import VenueFields from '../components/admin/VenueFields'
@@ -45,6 +45,10 @@ export default function AdminLoginPage() {
 
   const requested = params.get('modo')
   const mode = needsPassword ? 'nueva' : ['registro', 'olvido'].includes(requested) ? requested : 'login'
+
+  useEffect(() => {
+    document.title = `${MODES[mode].title} | Brewly`
+  }, [mode])
 
   const captcha = captchaKey && mode !== 'nueva' && <Captcha key={`${mode}-${attempt}`} onToken={setCaptchaToken} />
 

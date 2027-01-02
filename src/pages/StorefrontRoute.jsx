@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import AvisoPage from '../components/AvisoPage'
 import LogoLoader from '../components/LogoLoader'
 import { readVenueCopy, removeVenueCopy, saveVenueCopy } from '../lib/cartaGuardada'
@@ -41,6 +41,10 @@ export default function StorefrontRoute() {
     }
   }, [slug, attempt])
 
+  useEffect(() => {
+    if (state.status === 'not_found') document.title = 'Tienda no encontrada | Brewly'
+  }, [state.status])
+
   function retry() {
     setState((prev) => (prev.venue ? { ...prev, retrying: true } : { status: 'loading', venue: null }))
     setAttempt((count) => count + 1)
@@ -66,7 +70,9 @@ export default function StorefrontRoute() {
       <AvisoPage
         title="No encontramos esta tienda"
         detail="Revisa el enlace o pide al negocio que te comparta uno nuevo. Es posible que aún no esté publicada."
-      />
+      >
+        <Link to="/" className="cta-outline">Conocer Brewly</Link>
+      </AvisoPage>
     )
   }
 

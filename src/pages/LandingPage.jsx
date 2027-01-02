@@ -6,8 +6,7 @@ import Phone from '../components/landing/Phone'
 import PosterDemo from '../components/landing/PosterDemo'
 import RubroCard from '../components/store/RubroCard'
 import { getIdentidad } from '../data/identidades'
-import { BUSINESS_TYPES } from '../data/businessTypes'
-import { PLANTILLA_OTRO } from '../data/plantillas'
+import { BUSINESS_TYPES, OTRO_RUBRO } from '../data/businessTypes'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { contactEmail, contactMailUrl, getWhatsappUrl, isWhatsappConfigured, opensGmail } from '../lib/contact'
 
@@ -115,7 +114,7 @@ export default function LandingPage() {
         <section className="relative overflow-hidden transition-colors duration-500" style={{ backgroundColor: business.theme.background }}>
           <div className="mx-auto flex min-h-[max(33rem,calc(100svh-4.25rem))] max-w-6xl flex-col px-5 pt-4 sm:px-8 sm:pt-8 lg:grid lg:min-h-[calc(100svh-1.75rem)] lg:grid-cols-[1fr_1.05fr] lg:content-center lg:gap-x-6 lg:pb-28 lg:pt-6">
             <div className="min-w-0 max-lg:text-center lg:self-end">
-              <h1 className="font-display text-[clamp(2.6rem,12.4vw,3.4rem)] leading-[0.96] max-lg:text-balance tracking-tight sm:text-6xl lg:text-[4.6rem]">
+              <h1 className="font-display text-[clamp(2.6rem,12.4vw,3.4rem)] leading-[0.96] text-balance tracking-tight sm:text-6xl lg:text-[4.6rem]">
                 Tu{' '}
                 <span className="italic transition-colors duration-500" style={{ color: business.theme.primary }}>
                   negocio
@@ -206,13 +205,7 @@ export default function LandingPage() {
                 </li>
               ))}
               <li style={{ '--i': BUSINESS_TYPES.length }} className="al-bajar-tarjeta">
-                <RubroCard
-                  id="otro"
-                  name="¿Otro rubro?"
-                  detail="Pastelerías, food trucks o bares: las categorías las defines tú."
-                  theme={PLANTILLA_OTRO.theme}
-                  to="/admin?modo=registro&rubro=otro"
-                />
+                <RubroCard {...OTRO_RUBRO} />
               </li>
             </ul>
           </div>
@@ -281,13 +274,13 @@ export default function LandingPage() {
             </h2>
             <ol className="al-bajar pasos mt-10 grid gap-8 md:grid-cols-3 md:gap-12">
               {STEPS.map((step, index) => (
-                <li key={step.title} data-reveal style={{ '--reveal-delay': `${index * 90}ms` }} className="flex gap-5 md:block">
+                <li key={step.title} data-reveal style={{ '--reveal-delay': `${index * 90}ms` }} className="flex gap-5 md:max-lg:block">
                   <span
                     style={{ '--color': step.color, '--fondo': step.fondo }}
-                    className="relative grid h-20 w-16 shrink-0 place-items-center rounded-t-full bg-[var(--fondo)] pt-2 font-display text-5xl leading-none text-[var(--color)] md:block md:h-auto md:w-8 md:bg-transparent md:pt-0 md:text-cafe-700"
+                    className="relative grid h-20 w-16 shrink-0 place-items-center rounded-t-full bg-[var(--fondo)] pt-2 font-display text-5xl leading-none text-[var(--color)]"
                     aria-hidden="true"
                   >{index + 1}</span>
-                  <div className="max-md:pt-2 md:mt-5">
+                  <div className="pt-2">
                     <h3 className="text-xl font-semibold md:text-lg">{step.title}</h3>
                     <p className="mt-1.5 text-base leading-relaxed text-cafe-900/75">{step.description}</p>
                   </div>
