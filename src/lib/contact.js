@@ -12,6 +12,8 @@ export function getWhatsappUrl(customMessage = DEFAULT_MESSAGE) {
   return `https://wa.me/${digits}?text=${encodeURIComponent(customMessage)}`
 }
 
-// Responsable que figura en las páginas legales.
+// El responsable figura en las páginas legales; el correo, también en la portada.
 export const legalName = import.meta.env.VITE_LEGAL_NAME?.trim() ?? ''
 export const contactEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim() ?? ''
+
+export const contactMailUrl = `mailto:${contactEmail}?subject=${encodeURIComponent('Consulta sobre Brewly')}&body=${encodeURIComponent('Hola, mi negocio se llama:\r\n\r\nMi consulta es:\r\n')}`
