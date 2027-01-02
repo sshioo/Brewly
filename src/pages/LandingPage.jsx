@@ -9,7 +9,7 @@ import { getIdentidad } from '../data/identidades'
 import { BUSINESS_TYPES } from '../data/businessTypes'
 import { PLANTILLA_OTRO } from '../data/plantillas'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { contactEmail, contactMailUrl, getWhatsappUrl, isWhatsappConfigured } from '../lib/contact'
+import { contactEmail, contactMailUrl, getWhatsappUrl, isWhatsappConfigured, opensGmail } from '../lib/contact'
 
 const STEPS = [
   { color: '#9c341b', fondo: '#fbeadf', title: 'Registras tu negocio', description: 'Nombre, ubicación y rubro. Tu página se arma sola y nosotros verificamos los datos.' },
@@ -320,8 +320,15 @@ export default function LandingPage() {
             {contactEmail && (
               <div data-reveal className="mt-10">
                 <p className="text-lg text-[#fbf8f4]/80">¿Tienes una duda? Escríbenos y te respondemos por correo.</p>
-                <a href={contactMailUrl} className="cta-inverse-outline mt-4">Escribir un correo</a>
-                {/* A la vista y fácil de copiar: en muchas computadoras el botón no abre nada. */}
+                <a
+                  href={contactMailUrl}
+                  target={opensGmail ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                  className="cta-inverse-outline mt-4"
+                >
+                  {opensGmail ? 'Escribir desde Gmail' : 'Escribir un correo'}
+                </a>
+                {/* A la vista y fácil de copiar, para quien usa otro correo. */}
                 <p className="mt-3 select-all break-all text-[#fbf8f4]/80">{contactEmail}</p>
               </div>
             )}
